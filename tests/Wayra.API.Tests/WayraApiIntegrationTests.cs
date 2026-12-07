@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Wayra.Domain.Contracts;
+using Wayra.Domain.Models;
 using Xunit;
 
 namespace Wayra.API.Tests;
@@ -163,6 +164,78 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
         Assert.NotNull(workspace);
         Assert.Single(workspace.Events);
         Assert.Equal(new DateOnly(2026, 10, 5), workspace.Events[0].EventDate);
+    }
+
+    [Fact]
+    public async Task BudgetingFlow_AggregatesEventCostsByCategory_SortsHighToLow_AndUpdatesBudgetWithOwnerIsolation()
+    {
+        using var clientA = _factory.CreateClient();
+        using var clientB = _factory.CreateClient();
+
+        await RegisterAndAuthenticateAsync(clientA);
+        await RegisterAndAuthenticateAsync(clientB);
+
+        // Create trip with initial budget of $1,500.
+        var createRes = await clientA.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Tokyo",
+            new DateOnly(2026, 11, 1),
+            new DateOnly(2026, 11, 5),
+            "Food & sights",
+            1500m));
+        Assert.Equal(HttpStatusCode.Created, createRes.StatusCode);
+        var trip = await createRes.Content.ReadFromJsonAsync<TripDetailDto>();
+        Assert.NotNull(trip);
+        Assert.Equal(1500m, trip.Budget);
+
+        // Add Meal ($120 + $45 = $165) and Activity ($80) events.
+        var meal1 = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 11, 1), 1140, 1260, "Omakase Dinner", "Ginza", "", ExpenseCategory.Meal, 120m));
+        Assert.Equal(HttpStatusCode.Created, meal1.StatusCode);
+
+        var meal2 = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 11, 2), 720, 780, "Tsukiji Lunch", "Tsukiji", "", ExpenseCategory.Meal, 45m));
+        Assert.Equal(HttpStatusCode.Created, meal2.StatusCode);
+
+        var activity1 = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 11, 2), 900, 1020, "teamLab Planets", "Toyosu", "", ExpenseCategory.Activity, 80m));
+        Assert.Equal(HttpStatusCode.Created, activity1.StatusCode);
+
+        // Reject Travel category on event endpoint.
+        var invalidCategoryRes = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 11, 2), 600, 660, "Shinkansen", "", "", ExpenseCategory.Travel, 130m));
+        Assert.Equal(HttpStatusCode.BadRequest, invalidCategoryRes.StatusCode);
+
+        // Fetch budget overview screen BFF payload.
+        var budgetScreen = await clientA.GetFromJsonAsync<BudgetOverviewScreenDto>("/api/v1/screens/budget");
+        Assert.NotNull(budgetScreen);
+        Assert.Equal(1, budgetScreen.PlannedTripCount);
+        Assert.Equal(trip.Id, budgetScreen.DefaultTripId);
+        var summary = Assert.Single(budgetScreen.Trips);
+        Assert.Equal(1500m, summary.Budget);
+        Assert.Equal(245m, summary.TotalSpent);
+        Assert.Equal(4, summary.Categories.Count);
+
+        // Categories must be sorted strictly from most to least money, including Travel and Lodging at $0.
+        Assert.Equal(ExpenseCategory.Meal, summary.Categories[0].Category);
+        Assert.Equal(165m, summary.Categories[0].TotalCost);
+        Assert.Equal(2, summary.Categories[0].ItemCount);
+
+        Assert.Equal(ExpenseCategory.Activity, summary.Categories[1].Category);
+        Assert.Equal(80m, summary.Categories[1].TotalCost);
+        Assert.Equal(1, summary.Categories[1].ItemCount);
+
+        Assert.Contains(summary.Categories.Skip(2), c => c.Category == ExpenseCategory.Travel && c.TotalCost == 0m);
+        Assert.Contains(summary.Categories.Skip(2), c => c.Category == ExpenseCategory.Lodging && c.TotalCost == 0m);
+
+        // Update budget via dedicated endpoint.
+        var updateBudgetRes = await clientA.PutAsJsonAsync($"/api/v1/trips/{trip.Id}/budget", new UpdateTripBudgetRequest(2000m));
+        Assert.Equal(HttpStatusCode.OK, updateBudgetRes.StatusCode);
+        var updatedTrip = await updateBudgetRes.Content.ReadFromJsonAsync<TripDetailDto>();
+        Assert.Equal(2000m, updatedTrip?.Budget);
+
+        // Another user cannot update User A's trip budget (404 anti-probing).
+        var crossAccountRes = await clientB.PutAsJsonAsync($"/api/v1/trips/{trip.Id}/budget", new UpdateTripBudgetRequest(50m));
+        Assert.Equal(HttpStatusCode.NotFound, crossAccountRes.StatusCode);
     }
 
     private static async Task<AuthSessionResponse> RegisterAndAuthenticateAsync(HttpClient client)

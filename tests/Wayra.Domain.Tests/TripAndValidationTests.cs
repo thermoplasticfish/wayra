@@ -92,4 +92,65 @@ public sealed class TripAndValidationTests
 
         Assert.Equal(expectedValid, result.IsValid);
     }
+
+    [Theory]
+    [InlineData("", true, "0")]
+    [InlineData("   ", true, "0")]
+    [InlineData("$1,250.50", true, "1250.50")]
+    [InlineData("45", true, "45")]
+    [InlineData("0.99", true, "0.99")]
+    [InlineData("-10", false, "0")]
+    [InlineData("12.345", false, "0")]
+    [InlineData("abc", false, "0")]
+    public void ParseMoneyInput_NormalizesValidAmounts_AndRejectsInvalidAmounts(
+        string raw,
+        bool expectedValid,
+        string expectedAmountText)
+    {
+        var result = WayraValidation.ParseMoneyInput(raw, "Budget");
+        Assert.Equal(expectedValid, result.IsValid);
+        if (expectedValid)
+        {
+            var expectedAmount = decimal.Parse(expectedAmountText, System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal(expectedAmount, result.Value);
+        }
+    }
+
+    [Fact]
+    public void ValidateTripAndEvent_EnforceBudgetCostAndEventCategoryRules()
+    {
+        var tripStart = new DateOnly(2026, 7, 2);
+        var tripEnd = new DateOnly(2026, 7, 10);
+
+        var negativeBudget = WayraValidation.ValidateTrip("Kyoto", tripStart, tripEnd, "", -1m);
+        Assert.False(negativeBudget.IsValid);
+        Assert.Equal("negative_amount", negativeBudget.ErrorCode);
+
+        var validBudget = WayraValidation.ValidateTrip("Kyoto", tripStart, tripEnd, "", 2400.50m);
+        Assert.True(validBudget.IsValid);
+        Assert.Equal(2400.50m, validBudget.Value!.Budget);
+
+        var mealEvent = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 720, 810, "Ramen Lunch", "Nishiki", "", ExpenseCategory.Meal, 28.50m);
+        Assert.True(mealEvent.IsValid);
+        Assert.Equal(ExpenseCategory.Meal, mealEvent.Value!.Category);
+        Assert.Equal(28.50m, mealEvent.Value.Cost);
+
+        var activityEvent = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 660, "Tea Ceremony", "Gion", "", ExpenseCategory.Activity, 65m);
+        Assert.True(activityEvent.IsValid);
+        Assert.Equal(ExpenseCategory.Activity, activityEvent.Value!.Category);
+        Assert.Equal(65m, activityEvent.Value.Cost);
+
+        // Travel and Lodging are reserved budget categories, not selectable on itinerary events yet.
+        var disallowedTravelEvent = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 660, "Flight", "", "", ExpenseCategory.Travel, 400m);
+        Assert.False(disallowedTravelEvent.IsValid);
+        Assert.Equal("invalid_event_category", disallowedTravelEvent.ErrorCode);
+
+        var negativeCostEvent = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 660, "Museum", "", "", ExpenseCategory.Activity, -5m);
+        Assert.False(negativeCostEvent.IsValid);
+        Assert.Equal("negative_amount", negativeCostEvent.ErrorCode);
+    }
 }

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.Input;
 using Wayra.Domain.Contracts;
+using Wayra.Domain.Models;
 using Wayra.Mobile.Services;
 using Wayra.Mobile.ViewModels;
 using Xunit;
@@ -385,6 +386,184 @@ public sealed class MobileClientAndViewModelTests
         Assert.Equal("0 Trips", vm.HeroTotalLabel);
         Assert.Equal("0 Trips", vm.HeroSubPill);
         Assert.True(vm.ShowEmptyState);
+    }
+
+    [Fact]
+    public async Task AddTripAndEventEditor_SendBudgetCategoryAndCost_AndBudgetOverviewComputesPieChartAndSortedList()
+    {
+        var user = new UserProfileDto(Guid.NewGuid(), "alex@wayra.test");
+        var tripId = Guid.NewGuid();
+        CreateTripRequest? capturedTripReq = null;
+        UpsertTripEventRequest? capturedEventReq = null;
+        UpdateTripBudgetRequest? capturedBudgetReq = null;
+
+        var handler = new StubHttpHandler(req =>
+        {
+            if (req.RequestUri!.AbsolutePath == "/api/v1/auth/login")
+            {
+                return JsonResponse(HttpStatusCode.OK, new AuthSessionResponse(
+                    "jwt-access",
+                    "refresh-1",
+                    DateTimeOffset.UtcNow.AddMinutes(30),
+                    user));
+            }
+
+            if (req.RequestUri.AbsolutePath == "/api/v1/trips" && req.Method == HttpMethod.Post)
+            {
+                capturedTripReq = JsonSerializer.Deserialize<CreateTripRequest>(
+                    req.Content!.ReadAsStringAsync().GetAwaiter().GetResult(),
+                    JsonOptions);
+                return JsonResponse(HttpStatusCode.Created, new TripDetailDto(
+                    tripId,
+                    capturedTripReq!.Destination,
+                    capturedTripReq.StartDate,
+                    capturedTripReq.EndDate,
+                    4,
+                    capturedTripReq.Notes,
+                    capturedTripReq.Budget));
+            }
+
+            if (req.RequestUri.AbsolutePath == $"/api/v1/trips/{tripId}/events" && req.Method == HttpMethod.Post)
+            {
+                capturedEventReq = JsonSerializer.Deserialize<UpsertTripEventRequest>(
+                    req.Content!.ReadAsStringAsync().GetAwaiter().GetResult(),
+                    JsonOptions);
+                return JsonResponse(HttpStatusCode.Created, new TripEventDto(
+                    Guid.NewGuid(),
+                    tripId,
+                    capturedEventReq!.EventDate,
+                    capturedEventReq.StartMinute,
+                    capturedEventReq.EndMinute,
+                    capturedEventReq.Title,
+                    capturedEventReq.Location,
+                    capturedEventReq.Notes,
+                    capturedEventReq.Category,
+                    capturedEventReq.Cost));
+            }
+
+            if (req.RequestUri.AbsolutePath == "/api/v1/screens/budget" && req.Method == HttpMethod.Get)
+            {
+                return JsonResponse(HttpStatusCode.OK, new BudgetOverviewScreenDto(
+                    1,
+                    tripId,
+                    [
+                        new TripBudgetSummaryDto(
+                            tripId,
+                            "Kyoto",
+                            new DateOnly(2026, 10, 1),
+                            new DateOnly(2026, 10, 5),
+                            4,
+                            1000m,
+                            500m,
+                            [
+                                new BudgetCategoryTotalDto(ExpenseCategory.Activity, 200m, 1),
+                                new BudgetCategoryTotalDto(ExpenseCategory.Meal, 300m, 2),
+                                new BudgetCategoryTotalDto(ExpenseCategory.Travel, 0m, 0),
+                                new BudgetCategoryTotalDto(ExpenseCategory.Lodging, 0m, 0)
+                            ])
+                    ]));
+            }
+
+            if (req.RequestUri.AbsolutePath == $"/api/v1/trips/{tripId}/budget" && req.Method == HttpMethod.Put)
+            {
+                capturedBudgetReq = JsonSerializer.Deserialize<UpdateTripBudgetRequest>(
+                    req.Content!.ReadAsStringAsync().GetAwaiter().GetResult(),
+                    JsonOptions);
+                return JsonResponse(HttpStatusCode.OK, new TripDetailDto(
+                    tripId,
+                    "Kyoto",
+                    new DateOnly(2026, 10, 1),
+                    new DateOnly(2026, 10, 5),
+                    4,
+                    "",
+                    capturedBudgetReq!.Budget));
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5180/") };
+        var auth = new AuthService(http, new InMemorySessionStore());
+        var api = new WayraApiClient(http, auth);
+        await auth.LoginAsync("alex@wayra.test", "Password123");
+
+        // 1. AddTripViewModel sends user-specified budget.
+        Guid? createdId = null;
+        var addTripVm = new AddTripViewModel(api, id => createdId = id)
+        {
+            Destination = "Kyoto",
+            BudgetText = "$1,000"
+        };
+        await addTripVm.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(tripId, createdId);
+        Assert.NotNull(capturedTripReq);
+        Assert.Equal(1000m, capturedTripReq!.Budget);
+
+        // 2. EventEditorViewModel switches between Activity and Meal and submits Cost.
+        var tripDetail = new TripDetailDto(tripId, "Kyoto", new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), 4, "", 1000m);
+        TripEventDto? savedEvent = null;
+        var editorVm = new EventEditorViewModel(api, tripDetail, new DateOnly(2026, 10, 1), 720, null, ev => savedEvent = ev)
+        {
+            Title = "Kaiseki Lunch",
+            CostText = "65.50"
+        };
+        Assert.True(editorVm.IsActivitySelected);
+        editorVm.SelectCategoryCommand.Execute("Meal");
+        Assert.True(editorVm.IsMealSelected);
+        Assert.False(editorVm.IsActivitySelected);
+
+        await editorVm.SaveCommand.ExecuteAsync(null);
+        Assert.NotNull(savedEvent);
+        Assert.Equal(ExpenseCategory.Meal, capturedEventReq!.Category);
+        Assert.Equal(65.50m, capturedEventReq.Cost);
+
+        // 3. BudgetOverviewViewModel sorts categories high-to-low, computes pie chart angles against total budget, and edits budget.
+        var budgetVm = new BudgetOverviewViewModel(api);
+        await budgetVm.LoadCommand.ExecuteAsync(null);
+
+        Assert.Equal("$1,000.00", budgetVm.TotalBudgetLabel);
+        Assert.Equal("$500.00", budgetVm.TotalSpentLabel);
+        Assert.Equal("$500.00 left", budgetVm.RemainingSummaryLabel);
+        Assert.False(budgetVm.IsOverBudget);
+
+        // Sorted descending: Meals ($300), Activities ($200), Travel ($0), Lodging ($0).
+        Assert.Equal(4, budgetVm.Categories.Count);
+        Assert.Equal("Meals", budgetVm.Categories[0].Title);
+        Assert.Equal("$300.00", budgetVm.Categories[0].CostLabel);
+        Assert.True(budgetVm.Categories[0].IsMeal);
+
+        Assert.Equal("Activities", budgetVm.Categories[1].Title);
+        Assert.Equal("$200.00", budgetVm.Categories[1].CostLabel);
+        Assert.True(budgetVm.Categories[1].IsActivity);
+
+        Assert.Contains(budgetVm.Categories, c => c.Title == "Travel" && c.IsTravel && c.CostLabel == "$0.00");
+        Assert.Contains(budgetVm.Categories, c => c.Title == "Lodging" && c.IsLodging && c.CostLabel == "$0.00");
+
+        // Pie chart: $300 / $1000 = 108° (visual 106° with 2° gap), $200 / $1000 = 72° starting at 18°; Travel & Lodging hidden at 0°.
+        Assert.True(budgetVm.ShowMealArc);
+        Assert.Equal(-90.0, budgetVm.MealStartAngle, 1);
+        Assert.Equal(106.0, budgetVm.MealSweepAngle, 1);
+
+        Assert.True(budgetVm.ShowActivityArc);
+        Assert.Equal(18.0, budgetVm.ActivityStartAngle, 1);
+        Assert.Equal(72.0, budgetVm.ActivitySweepAngle, 1);
+
+        Assert.False(budgetVm.ShowTravelArc);
+        Assert.False(budgetVm.ShowLodgingArc);
+
+        // Inline budget edit to $2,000 halves the pie chart fill angles immediately.
+        budgetVm.BeginEditBudgetCommand.Execute(null);
+        Assert.True(budgetVm.IsEditingBudget);
+        Assert.Equal("1000", budgetVm.EditBudgetText);
+
+        budgetVm.EditBudgetText = "2000";
+        await budgetVm.SaveBudgetCommand.ExecuteAsync(null);
+        Assert.False(budgetVm.IsEditingBudget);
+        Assert.Equal(2000m, capturedBudgetReq?.Budget);
+        Assert.Equal("$2,000.00", budgetVm.TotalBudgetLabel);
+        Assert.Equal("$1,500.00 left", budgetVm.RemainingSummaryLabel);
+        Assert.Equal(52.0, budgetVm.MealSweepAngle, 1);     // 300/2000*360 = 54° - 2° gap = 52°
+        Assert.Equal(36.0, budgetVm.ActivitySweepAngle, 1); // 200/2000*360 = 36°
     }
 
     private sealed class FakeThemeController : IThemeController
