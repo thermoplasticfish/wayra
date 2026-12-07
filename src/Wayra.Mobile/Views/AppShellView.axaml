@@ -1,0 +1,181 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.AppShellView"
+             x:DataType="vm:AppShellViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Minimalist Showcase Header -->
+    <Border Grid.Row="0"
+            Background="{DynamicResource WayraBackgroundBrush}"
+            Padding="18,12,18,6">
+      <Grid ColumnDefinitions="38,*,38" ColumnSpacing="10">
+        <!-- Avatar / Settings Trigger (when at root) -->
+        <Button Grid.Column="0"
+                Width="36" Height="36" CornerRadius="18" Padding="0"
+                Background="{DynamicResource WayraSandBrush}"
+                BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                BorderThickness="1"
+                IsVisible="{Binding !CanGoBack}"
+                Command="{Binding OpenAccountCommand}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Settings">
+          <TextBlock Text="{Binding InitialsBadge}"
+                     FontSize="13"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource WayraForestBrush}" />
+        </Button>
+
+        <!-- Back Trigger (when inside pushed screen / auxiliary page) -->
+        <Button Grid.Column="0"
+                Width="36" Height="36" CornerRadius="18" Padding="0"
+                Background="{DynamicResource WayraSandBrush}"
+                BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                BorderThickness="1"
+                IsVisible="{Binding CanGoBack}"
+                Command="{Binding GoBackCommand}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Back">
+          <Path Classes="icon icon-sm"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="{StaticResource IconArrowLeft}" />
+        </Button>
+
+        <TextBlock Grid.Column="1"
+                   Text="{Binding HeaderTitle}"
+                   FontSize="16"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource WayraInkBrush}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+
+        <Button Grid.Column="2"
+                Width="36" Height="36" CornerRadius="18" Padding="0"
+                Background="{DynamicResource WayraSandBrush}"
+                BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                BorderThickness="1"
+                Command="{Binding OpenNotificationsCommand}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Notifications">
+          <Path Classes="icon icon-sm"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Data="{StaticResource IconBell}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Active Screen Content -->
+    <ContentControl Grid.Row="1" Content="{Binding CurrentContent}" />
+
+    <!-- Floating Capsule Dock (Phone #3 Style) -->
+    <Border Grid.Row="1"
+            IsVisible="{Binding ShowBottomBar}"
+            VerticalAlignment="Bottom"
+            HorizontalAlignment="Center"
+            Margin="20,0,20,16"
+            CornerRadius="28"
+            Padding="14,6"
+            Background="{DynamicResource WayraSurfaceBrush}"
+            BorderBrush="{DynamicResource WayraSandBorderBrush}"
+            BorderThickness="1"
+            BoxShadow="0 10 28 0 #55000000">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button Command="{Binding SelectTabCommand}"
+                CommandParameter="0"
+                Classes="dock-item"
+                Classes.active="{Binding IsTripsTabSelected}">
+          <StackPanel Spacing="3" HorizontalAlignment="Center">
+            <Path Classes="icon icon-sm"
+                  Data="{StaticResource IconLuggage}"
+                  HorizontalAlignment="Center"
+                  Classes.icon-forest="{Binding IsTripsTabSelected}"
+                  Classes.icon-muted="{Binding !IsTripsTabSelected}" />
+            <TextBlock Text="Trips" FontSize="11" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <Button Command="{Binding SelectTabCommand}"
+                CommandParameter="1"
+                Classes="dock-item"
+                Classes.active="{Binding IsItineraryTabSelected}">
+          <StackPanel Spacing="3" HorizontalAlignment="Center">
+            <Path Classes="icon icon-sm"
+                  Data="{StaticResource IconCalendar}"
+                  HorizontalAlignment="Center"
+                  Classes.icon-forest="{Binding IsItineraryTabSelected}"
+                  Classes.icon-muted="{Binding !IsItineraryTabSelected}" />
+            <TextBlock Text="Schedule" FontSize="11" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+
+        <!-- Center Electric Lime / Royal Blue FAB -->
+        <Button Classes="dock-fab"
+                Command="{Binding PrimaryQuickActionCommand}"
+                Margin="4,0"
+                ToolTip.Tip="New trip">
+          <Path Classes="icon icon-on-primary" Data="{StaticResource IconPlus}" />
+        </Button>
+
+        <Button Command="{Binding SelectTabCommand}"
+                CommandParameter="2"
+                Classes="dock-item"
+                Classes.active="{Binding IsBudgetTabSelected}">
+          <StackPanel Spacing="3" HorizontalAlignment="Center">
+            <Path Classes="icon icon-sm"
+                  Data="{StaticResource IconWallet}"
+                  HorizontalAlignment="Center"
+                  Classes.icon-forest="{Binding IsBudgetTabSelected}"
+                  Classes.icon-muted="{Binding !IsBudgetTabSelected}" />
+            <TextBlock Text="Budget" FontSize="11" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Border>
+
+    <!-- Bottom-Sheet Modal Overlay (Phone #2 Style) -->
+    <Grid Grid.Row="0"
+          Grid.RowSpan="2"
+          Background="#B0000000"
+          RowDefinitions="*,Auto"
+          IsVisible="{Binding HasModalSheet}">
+      <Button Grid.Row="0"
+              Background="Transparent"
+              BorderThickness="0"
+              Command="{Binding DismissModalSheetCommand}"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch" />
+      <ContentControl Grid.Row="1"
+                      Content="{Binding ActiveModalSheet}"
+                      MaxWidth="480"
+                      HorizontalAlignment="Stretch" />
+    </Grid>
+
+    <!-- Centered Dialog Modal Overlay (Set Time Picker) -->
+    <Grid Grid.Row="0"
+          Grid.RowSpan="2"
+          Background="#B0000000"
+          IsVisible="{Binding HasDialogModal}">
+      <Button Background="Transparent"
+              BorderThickness="0"
+              Command="{Binding DismissDialogModalCommand}"
+              HorizontalAlignment="Stretch"
+              VerticalAlignment="Stretch" />
+      <ContentControl Content="{Binding ActiveDialogModal}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Margin="20" />
+    </Grid>
+  </Grid>
+</UserControl>

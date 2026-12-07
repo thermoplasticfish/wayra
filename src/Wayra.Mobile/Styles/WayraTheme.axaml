@@ -1,0 +1,142 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <!-- Soft Muted Pastel Light Theme (Default) -->
+    <ResourceDictionary x:Key="Light">
+      <Color x:Key="WayraBackgroundColor">#F6F4F0</Color>
+      <Color x:Key="WayraSurfaceColor">#FCFBF9</Color>
+      <Color x:Key="WayraSandColor">#EEEAE3</Color>
+      <Color x:Key="WayraSandBorderColor">#E2DDD4</Color>
+      <Color x:Key="WayraForestColor">#5B8073</Color>
+      <Color x:Key="WayraForestHoverColor">#4F7266</Color>
+      <Color x:Key="WayraForestPressedColor">#436257</Color>
+      <Color x:Key="WayraForestSoftColor">#E7F0EC</Color>
+      <Color x:Key="WayraOrangeColor">#C4846E</Color>
+      <Color x:Key="WayraOrangeHoverColor">#B5745E</Color>
+      <Color x:Key="WayraOrangePressedColor">#A26550</Color>
+      <Color x:Key="WayraOrangeSoftColor">#F7EAE4</Color>
+      <Color x:Key="WayraInkColor">#2F3438</Color>
+      <Color x:Key="WayraMutedInkColor">#787E84</Color>
+      <Color x:Key="WayraOnPrimaryColor">#FCFBF9</Color>
+      <Color x:Key="WayraDangerColor">#C26B72</Color>
+      <Color x:Key="WayraDangerSoftColor">#F7E7E8</Color>
+      <Color x:Key="WayraEventCardBorderColor">#C3D7CE</Color>
+      <Color x:Key="WayraRangeBandColor">#DFECE6</Color>
+      <Color x:Key="WayraDisabledInkColor">#BBB7B0</Color>
+
+      <Color x:Key="WayraTealColor">#5B9494</Color>
+      <Color x:Key="WayraTealSoftColor">#E2F0F0</Color>
+      <Color x:Key="WayraCoralColor">#C77B84</Color>
+      <Color x:Key="WayraCoralSoftColor">#F6E6E8</Color>
+      <Color x:Key="WayraBlueColor">#6C89B0</Color>
+      <Color x:Key="WayraBlueSoftColor">#E6EDF6</Color>
+      <Color x:Key="WayraAmberColor">#BA945A</Color>
+      <Color x:Key="WayraAmberSoftColor">#F6EFE0</Color>
+      <Color x:Key="WayraSolidContrastColor">#454C52</Color>
+      <Color x:Key="WayraOnContrastColor">#FCFBF9</Color>
+
+      <SolidColorBrush x:Key="WayraBackgroundBrush" Color="{StaticResource WayraBackgroundColor}" />
+      <SolidColorBrush x:Key="WayraSurfaceBrush" Color="{StaticResource WayraSurfaceColor}" />
+      <SolidColorBrush x:Key="WayraSandBrush" Color="{StaticResource WayraSandColor}" />
+      <SolidColorBrush x:Key="WayraSandBorderBrush" Color="{StaticResource WayraSandBorderColor}" />
+      <SolidColorBrush x:Key="WayraForestBrush" Color="{StaticResource WayraForestColor}" />
+      <SolidColorBrush x:Key="WayraForestHoverBrush" Color="{StaticResource WayraForestHoverColor}" />
+      <SolidColorBrush x:Key="WayraForestPressedBrush" Color="{StaticResource WayraForestPressedColor}" />
+      <SolidColorBrush x:Key="WayraForestSoftBrush" Color="{StaticResource WayraForestSoftColor}" />
+      <SolidColorBrush x:Key="WayraOrangeBrush" Color="{StaticResource WayraOrangeColor}" />
+      <SolidColorBrush x:Key="WayraOrangeHoverBrush" Color="{StaticResource WayraOrangeHoverColor}" />
+      <SolidColorBrush x:Key="WayraOrangePressedBrush" Color="{StaticResource WayraOrangePressedColor}" />
+      <SolidColorBrush x:Key="WayraOrangeSoftBrush" Color="{StaticResource WayraOrangeSoftColor}" />
+      <SolidColorBrush x:Key="WayraInkBrush" Color="{StaticResource WayraInkColor}" />
+      <SolidColorBrush x:Key="WayraMutedInkBrush" Color="{StaticResource WayraMutedInkColor}" />
+      <SolidColorBrush x:Key="WayraOnPrimaryBrush" Color="{StaticResource WayraOnPrimaryColor}" />
+      <SolidColorBrush x:Key="WayraDangerBrush" Color="{StaticResource WayraDangerColor}" />
+      <SolidColorBrush x:Key="WayraDangerSoftBrush" Color="{StaticResource WayraDangerSoftColor}" />
+      <SolidColorBrush x:Key="WayraCalendarGridBrush" Color="{StaticResource WayraSandBorderColor}" />
+      <SolidColorBrush x:Key="WayraEventCardBrush" Color="{StaticResource WayraForestSoftColor}" />
+      <SolidColorBrush x:Key="WayraEventCardBorderBrush" Color="{StaticResource WayraEventCardBorderColor}" />
+      <SolidColorBrush x:Key="WayraRangeBandBrush" Color="{StaticResource WayraRangeBandColor}" />
+      <SolidColorBrush x:Key="WayraDisabledInkBrush" Color="{StaticResource WayraDisabledInkColor}" />
+
+      <SolidColorBrush x:Key="WayraTealBrush" Color="{StaticResource WayraTealColor}" />
+      <SolidColorBrush x:Key="WayraTealSoftBrush" Color="{StaticResource WayraTealSoftColor}" />
+      <SolidColorBrush x:Key="WayraCoralBrush" Color="{StaticResource WayraCoralColor}" />
+      <SolidColorBrush x:Key="WayraCoralSoftBrush" Color="{StaticResource WayraCoralSoftColor}" />
+      <SolidColorBrush x:Key="WayraBlueBrush" Color="{StaticResource WayraBlueColor}" />
+      <SolidColorBrush x:Key="WayraBlueSoftBrush" Color="{StaticResource WayraBlueSoftColor}" />
+      <SolidColorBrush x:Key="WayraAmberBrush" Color="{StaticResource WayraAmberColor}" />
+      <SolidColorBrush x:Key="WayraAmberSoftBrush" Color="{StaticResource WayraAmberSoftColor}" />
+      <SolidColorBrush x:Key="WayraSolidContrastBrush" Color="{StaticResource WayraSolidContrastColor}" />
+      <SolidColorBrush x:Key="WayraOnContrastBrush" Color="{StaticResource WayraOnContrastColor}" />
+    </ResourceDictionary>
+
+    <!-- Muted Slate & Soft Pastel Dark Theme -->
+    <ResourceDictionary x:Key="Dark">
+      <Color x:Key="WayraBackgroundColor">#1B1E22</Color>
+      <Color x:Key="WayraSurfaceColor">#23272C</Color>
+      <Color x:Key="WayraSandColor">#2C3138</Color>
+      <Color x:Key="WayraSandBorderColor">#383E47</Color>
+      <Color x:Key="WayraForestColor">#9AC2B3</Color>
+      <Color x:Key="WayraForestHoverColor">#ADCFBF</Color>
+      <Color x:Key="WayraForestPressedColor">#86B0A0</Color>
+      <Color x:Key="WayraForestSoftColor">#263430</Color>
+      <Color x:Key="WayraOrangeColor">#DFA592</Color>
+      <Color x:Key="WayraOrangeHoverColor">#E7B6A6</Color>
+      <Color x:Key="WayraOrangePressedColor">#CE927E</Color>
+      <Color x:Key="WayraOrangeSoftColor">#382A27</Color>
+      <Color x:Key="WayraInkColor">#E8E6E1</Color>
+      <Color x:Key="WayraMutedInkColor">#9BA1A8</Color>
+      <Color x:Key="WayraOnPrimaryColor">#1B1E22</Color>
+      <Color x:Key="WayraDangerColor">#DF969B</Color>
+      <Color x:Key="WayraDangerSoftColor">#3A272A</Color>
+      <Color x:Key="WayraEventCardBorderColor">#425B53</Color>
+      <Color x:Key="WayraRangeBandColor">#293A35</Color>
+      <Color x:Key="WayraDisabledInkColor">#5A6069</Color>
+
+      <Color x:Key="WayraTealColor">#92C5C5</Color>
+      <Color x:Key="WayraTealSoftColor">#243436</Color>
+      <Color x:Key="WayraCoralColor">#DFA0A8</Color>
+      <Color x:Key="WayraCoralSoftColor">#39282C</Color>
+      <Color x:Key="WayraBlueColor">#9BB6D9</Color>
+      <Color x:Key="WayraBlueSoftColor">#25303F</Color>
+      <Color x:Key="WayraAmberColor">#DFC592</Color>
+      <Color x:Key="WayraAmberSoftColor">#383225</Color>
+      <Color x:Key="WayraSolidContrastColor">#DCE0E4</Color>
+      <Color x:Key="WayraOnContrastColor">#1B1E22</Color>
+
+      <SolidColorBrush x:Key="WayraBackgroundBrush" Color="{StaticResource WayraBackgroundColor}" />
+      <SolidColorBrush x:Key="WayraSurfaceBrush" Color="{StaticResource WayraSurfaceColor}" />
+      <SolidColorBrush x:Key="WayraSandBrush" Color="{StaticResource WayraSandColor}" />
+      <SolidColorBrush x:Key="WayraSandBorderBrush" Color="{StaticResource WayraSandBorderColor}" />
+      <SolidColorBrush x:Key="WayraForestBrush" Color="{StaticResource WayraForestColor}" />
+      <SolidColorBrush x:Key="WayraForestHoverBrush" Color="{StaticResource WayraForestHoverColor}" />
+      <SolidColorBrush x:Key="WayraForestPressedBrush" Color="{StaticResource WayraForestPressedColor}" />
+      <SolidColorBrush x:Key="WayraForestSoftBrush" Color="{StaticResource WayraForestSoftColor}" />
+      <SolidColorBrush x:Key="WayraOrangeBrush" Color="{StaticResource WayraOrangeColor}" />
+      <SolidColorBrush x:Key="WayraOrangeHoverBrush" Color="{StaticResource WayraOrangeHoverColor}" />
+      <SolidColorBrush x:Key="WayraOrangePressedBrush" Color="{StaticResource WayraOrangePressedColor}" />
+      <SolidColorBrush x:Key="WayraOrangeSoftBrush" Color="{StaticResource WayraOrangeSoftColor}" />
+      <SolidColorBrush x:Key="WayraInkBrush" Color="{StaticResource WayraInkColor}" />
+      <SolidColorBrush x:Key="WayraMutedInkBrush" Color="{StaticResource WayraMutedInkColor}" />
+      <SolidColorBrush x:Key="WayraOnPrimaryBrush" Color="{StaticResource WayraOnPrimaryColor}" />
+      <SolidColorBrush x:Key="WayraDangerBrush" Color="{StaticResource WayraDangerColor}" />
+      <SolidColorBrush x:Key="WayraDangerSoftBrush" Color="{StaticResource WayraDangerSoftColor}" />
+      <SolidColorBrush x:Key="WayraCalendarGridBrush" Color="{StaticResource WayraSandBorderColor}" />
+      <SolidColorBrush x:Key="WayraEventCardBrush" Color="{StaticResource WayraForestSoftColor}" />
+      <SolidColorBrush x:Key="WayraEventCardBorderBrush" Color="{StaticResource WayraEventCardBorderColor}" />
+      <SolidColorBrush x:Key="WayraRangeBandBrush" Color="{StaticResource WayraRangeBandColor}" />
+      <SolidColorBrush x:Key="WayraDisabledInkBrush" Color="{StaticResource WayraDisabledInkColor}" />
+
+      <SolidColorBrush x:Key="WayraTealBrush" Color="{StaticResource WayraTealColor}" />
+      <SolidColorBrush x:Key="WayraTealSoftBrush" Color="{StaticResource WayraTealSoftColor}" />
+      <SolidColorBrush x:Key="WayraCoralBrush" Color="{StaticResource WayraCoralColor}" />
+      <SolidColorBrush x:Key="WayraCoralSoftBrush" Color="{StaticResource WayraCoralSoftColor}" />
+      <SolidColorBrush x:Key="WayraBlueBrush" Color="{StaticResource WayraBlueColor}" />
+      <SolidColorBrush x:Key="WayraBlueSoftBrush" Color="{StaticResource WayraBlueSoftColor}" />
+      <SolidColorBrush x:Key="WayraAmberBrush" Color="{StaticResource WayraAmberColor}" />
+      <SolidColorBrush x:Key="WayraAmberSoftBrush" Color="{StaticResource WayraAmberSoftColor}" />
+      <SolidColorBrush x:Key="WayraSolidContrastBrush" Color="{StaticResource WayraSolidContrastColor}" />
+      <SolidColorBrush x:Key="WayraOnContrastBrush" Color="{StaticResource WayraOnContrastColor}" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

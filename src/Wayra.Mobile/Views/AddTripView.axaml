@@ -1,0 +1,104 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.AddTripView"
+             x:DataType="vm:AddTripViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,16,18,32" Spacing="16" MaxWidth="520">
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="4">
+            <TextBlock Text="Plan a new trip" Classes="h2" />
+            <TextBlock Text="Choose your destination, travel dates, optional budget, and notes." Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Destination" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Destination}"
+                     MaxLength="100"
+                     PlaceholderText="e.g., Kyoto, Japan"
+                     IsEnabled="{Binding CanSave}" />
+          </StackPanel>
+
+          <!-- Sleek Mobbin Tappable Date Range Picker Row -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="Travel dates" Classes="label" />
+            <Button Classes="field-picker"
+                    Command="{Binding OpenDatePickerCommand}"
+                    IsEnabled="{Binding CanSave}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        Width="38" Height="38" CornerRadius="10"
+                        Background="{DynamicResource WayraForestSoftBrush}">
+                  <Path Classes="icon icon-sm icon-forest"
+                        Data="{StaticResource IconCalendar}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding DateRangeButtonText}"
+                             FontSize="14"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource WayraInkBrush}" />
+                  <TextBlock Text="{Binding NightsSummary}"
+                             FontSize="12"
+                             Foreground="{DynamicResource WayraMutedInkBrush}" />
+                </StackPanel>
+
+                <Path Grid.Column="2"
+                      Classes="icon icon-sm icon-muted"
+                      Data="{StaticResource IconChevronRight}"
+                      VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Trip budget (optional)" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding BudgetText}"
+                     MaxLength="16"
+                     PlaceholderText="0.00"
+                     IsEnabled="{Binding CanSave}">
+              <TextBox.InnerLeftContent>
+                <TextBlock Text="$"
+                           Margin="12,0,2,0"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraMutedInkBrush}"
+                           VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Notes (optional)" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Notes}"
+                     MaxLength="1000"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="104"
+                     VerticalContentAlignment="Top"
+                     PlaceholderText="Flight ideas, neighborhoods, travel companions..."
+                     IsEnabled="{Binding CanSave}" />
+          </StackPanel>
+
+          <Border Classes="alert-error" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="{DynamicResource WayraDangerBrush}"
+                       TextWrapping="Wrap" />
+          </Border>
+
+          <Button Classes="pill-accent"
+                  Content="{Binding SaveButtonText}"
+                  Command="{Binding SaveCommand}"
+                  IsEnabled="{Binding CanSave}"
+                  HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

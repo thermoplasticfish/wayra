@@ -1,0 +1,87 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.AccountView"
+             x:DataType="vm:AccountViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,12,18,32" Spacing="18" MaxWidth="520">
+      <!-- Profile Card -->
+      <Border Classes="card" Padding="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+          <Border Grid.Column="0"
+                  Width="48" Height="48" CornerRadius="24"
+                  Background="{DynamicResource WayraForestSoftBrush}"
+                  VerticalAlignment="Center">
+            <Path Classes="icon icon-forest"
+                  Data="{StaticResource IconUser}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+            <TextBlock Text="Signed in account" FontSize="12" Foreground="{DynamicResource WayraMutedInkBrush}" />
+            <TextBlock Text="{Binding Email}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource WayraInkBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- View Mode Section (Phone #1 Style) -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="View mode"
+                   FontSize="12"
+                   FontWeight="Medium"
+                   Foreground="{DynamicResource WayraMutedInkBrush}"
+                   Margin="4,0" />
+        <Border Classes="card" Padding="16,12">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource WayraSandBrush}">
+              <Path Classes="icon icon-sm" Data="{StaticResource IconSun}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Dark Mode" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WayraInkBrush}" />
+              <TextBlock Text="Soft pastel light or muted dark theme" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+            </StackPanel>
+            <ToggleSwitch Grid.Column="2"
+                          IsChecked="{Binding IsDarkMode}"
+                          OnContent=""
+                          OffContent="" />
+          </Grid>
+        </Border>
+      </StackPanel>
+
+      <!-- Workspace Info Group -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Workspace"
+                   FontSize="12"
+                   FontWeight="Medium"
+                   Foreground="{DynamicResource WayraMutedInkBrush}"
+                   Margin="4,0" />
+        <Border Classes="card" Padding="0" ClipToBounds="True">
+          <StackPanel Spacing="0">
+            <Grid ColumnDefinitions="*,Auto" Margin="16,14">
+              <TextBlock Grid.Column="0" Text="Planned trips" FontSize="14" Foreground="{DynamicResource WayraInkBrush}" />
+              <TextBlock Grid.Column="1" Text="{Binding TripCount}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+            </Grid>
+            <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" Margin="16,0" />
+            <Grid ColumnDefinitions="*,Auto" Margin="16,14">
+              <TextBlock Grid.Column="0" Text="API Sync" FontSize="14" Foreground="{DynamicResource WayraInkBrush}" />
+              <Border Grid.Column="1" Classes="badge-forest" CornerRadius="8">
+                <TextBlock Text="Connected" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraForestBrush}" />
+              </Border>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <Border Classes="alert-error" IsVisible="{Binding HasError}">
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource WayraDangerBrush}" TextWrapping="Wrap" />
+      </Border>
+
+      <Button Classes="destructive"
+              Content="Sign out"
+              Command="{Binding SignOutCommand}"
+              IsEnabled="{Binding !IsSigningOut}"
+              HorizontalAlignment="Stretch" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

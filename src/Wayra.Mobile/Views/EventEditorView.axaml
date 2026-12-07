@@ -1,0 +1,205 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.EventEditorView"
+             x:DataType="vm:EventEditorViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,16,18,32" Spacing="16" MaxWidth="520">
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <StackPanel Spacing="2">
+            <TextBlock Text="{Binding ScreenTitle}" Classes="h2" />
+            <TextBlock Text="{Binding TripDateRangeHint}" Classes="muted" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Event title" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Title}"
+                     MaxLength="100"
+                     PlaceholderText="e.g., Fushimi Inari morning walk"
+                     IsEnabled="{Binding !IsBusy}" />
+          </StackPanel>
+
+          <!-- Sleek Calendar Single-Date Picker Row -->
+          <StackPanel Spacing="6">
+            <TextBlock Text="Date" Classes="label" />
+            <Button Classes="field-picker"
+                    Command="{Binding OpenDatePickerCommand}"
+                    IsEnabled="{Binding !IsBusy}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        Width="36" Height="36" CornerRadius="10"
+                        Background="{DynamicResource WayraForestSoftBrush}">
+                  <Path Classes="icon icon-sm icon-forest"
+                        Data="{StaticResource IconCalendar}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding EventDateButtonText}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraInkBrush}"
+                           VerticalAlignment="Center" />
+                <Path Grid.Column="2"
+                      Classes="icon icon-sm icon-muted"
+                      Data="{StaticResource IconChevronRight}"
+                      VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+
+          <!-- Start & End Time Picker Row (Opens AM/PM Set time Modal) -->
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" Text="Time" Classes="label" VerticalAlignment="Center" />
+              <Border Grid.Column="1" Classes="badge-orange">
+                <TextBlock Text="{Binding DurationLabel}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraOrangeBrush}" />
+              </Border>
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <Button Grid.Column="0"
+                      Classes="field-picker"
+                      HorizontalAlignment="Stretch"
+                      Command="{Binding OpenStartTimePickerCommand}"
+                      IsEnabled="{Binding !IsBusy}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="Start" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+                    <TextBlock Text="{Binding StartTimeLabel}"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource WayraForestBrush}" />
+                  </StackPanel>
+                  <Path Grid.Column="1"
+                        Classes="icon icon-sm icon-muted"
+                        Data="{StaticResource IconClock}"
+                        VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+
+              <Button Grid.Column="1"
+                      Classes="field-picker"
+                      HorizontalAlignment="Stretch"
+                      Command="{Binding OpenEndTimePickerCommand}"
+                      IsEnabled="{Binding !IsBusy}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="End" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+                    <TextBlock Text="{Binding EndTimeLabel}"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource WayraForestBrush}" />
+                  </StackPanel>
+                  <Path Grid.Column="1"
+                        Classes="icon icon-sm icon-muted"
+                        Data="{StaticResource IconClock}"
+                        VerticalAlignment="Center" />
+                </Grid>
+              </Button>
+            </Grid>
+          </StackPanel>
+
+          <!-- Category & Cost Section -->
+          <StackPanel Spacing="10">
+            <TextBlock Text="Category &amp; cost" Classes="label" />
+
+            <Border Classes="sand-panel" Padding="4">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Button Grid.Column="0"
+                        Classes="seg-tab"
+                        MinHeight="42"
+                        Classes.active="{Binding IsActivitySelected}"
+                        Command="{Binding SelectCategoryCommand}"
+                        CommandParameter="Activity"
+                        IsEnabled="{Binding !IsBusy}"
+                        HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Path Classes="icon icon-sm"
+                          MaxWidth="15" MaxHeight="15"
+                          Data="{StaticResource IconCompass}"
+                          Classes.icon-teal="{Binding IsActivitySelected}"
+                          Classes.icon-muted="{Binding !IsActivitySelected}" />
+                    <TextBlock Text="Activity" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+
+                <Button Grid.Column="1"
+                        Classes="seg-tab"
+                        MinHeight="42"
+                        Classes.active="{Binding IsMealSelected}"
+                        Command="{Binding SelectCategoryCommand}"
+                        CommandParameter="Meal"
+                        IsEnabled="{Binding !IsBusy}"
+                        HorizontalAlignment="Stretch">
+                  <StackPanel Orientation="Horizontal" Spacing="7" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Path Classes="icon icon-sm"
+                          MaxWidth="15" MaxHeight="15"
+                          Data="{StaticResource IconUtensils}"
+                          Classes.icon-amber="{Binding IsMealSelected}"
+                          Classes.icon-muted="{Binding !IsMealSelected}" />
+                    <TextBlock Text="Meal" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+            </Border>
+
+            <TextBox Classes="shad"
+                     Text="{Binding CostText}"
+                     MaxLength="16"
+                     PlaceholderText="0.00 (optional)"
+                     IsEnabled="{Binding !IsBusy}">
+              <TextBox.InnerLeftContent>
+                <TextBlock Text="$"
+                           Margin="12,0,2,0"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraMutedInkBrush}"
+                           VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Location (optional)" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Location}"
+                     MaxLength="200"
+                     PlaceholderText="Address, station, or neighborhood"
+                     IsEnabled="{Binding !IsBusy}" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Notes (optional)" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Notes}"
+                     MaxLength="1000"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     MinHeight="96"
+                     VerticalContentAlignment="Top"
+                     PlaceholderText="Confirmation numbers, reminders, packing notes..."
+                     IsEnabled="{Binding !IsBusy}" />
+          </StackPanel>
+
+          <Border Classes="alert-error" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding ErrorMessage}"
+                       Foreground="{DynamicResource WayraDangerBrush}"
+                       TextWrapping="Wrap" />
+          </Border>
+
+          <Button Classes="pill-accent"
+                  Content="{Binding SaveButtonText}"
+                  Command="{Binding SaveCommand}"
+                  IsEnabled="{Binding !IsBusy}"
+                  HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

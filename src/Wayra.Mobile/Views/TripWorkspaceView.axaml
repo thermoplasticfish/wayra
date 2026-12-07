@@ -1,0 +1,344 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.TripWorkspaceView"
+             x:DataType="vm:TripWorkspaceViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Workspace Header + Segmented Tabs -->
+    <Border Grid.Row="0" Padding="16,12,16,8">
+      <StackPanel Spacing="10">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding DestinationTitle}" Classes="h1" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding DateSummary}" Classes="muted" />
+        </StackPanel>
+
+        <Border Classes="sand-panel" Padding="4">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+            <Button Grid.Column="0"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="0"
+                    Classes="seg-tab"
+                    Classes.active="{Binding IsItineraryTab}"
+                    HorizontalAlignment="Stretch">
+              <TextBlock Text="Itinerary" />
+            </Button>
+            <Button Grid.Column="1"
+                    Command="{Binding SelectTabCommand}"
+                    CommandParameter="1"
+                    Classes="seg-tab"
+                    Classes.active="{Binding IsDetailsTab}"
+                    HorizontalAlignment="Stretch">
+              <TextBlock Text="Details" />
+            </Button>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- Main Body -->
+    <Grid Grid.Row="1">
+      <!-- Loading -->
+      <Border Classes="card" Margin="16" VerticalAlignment="Top" IsVisible="{Binding IsLoading}">
+        <StackPanel Spacing="8" HorizontalAlignment="Center" Margin="0,12">
+          <ProgressBar IsIndeterminate="True" Width="160" Foreground="{DynamicResource WayraForestBrush}" />
+          <TextBlock Text="Loading trip workspace..." Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Load Error -->
+      <Border Classes="alert-error" Margin="16" VerticalAlignment="Top" IsVisible="{Binding HasError}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding ErrorMessage}"
+                     Foreground="{DynamicResource WayraDangerBrush}"
+                     TextWrapping="Wrap" />
+          <Button Classes="outline" Content="Retry" Command="{Binding LoadCommand}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- Itinerary Tab (Single-Day Dropdown + Chronological Feed) -->
+      <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowItineraryContent}">
+        <!-- Day Selector + Add Event + Refresh Bar -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,Auto,Auto"
+              ColumnSpacing="8"
+              Margin="16,4,16,12">
+          <ComboBox Grid.Column="0"
+                    Classes="shad"
+                    ItemsSource="{Binding DayOptions}"
+                    SelectedItem="{Binding SelectedDay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:TripDayOptionViewModel">
+                <TextBlock Text="{Binding DropdownLabel}"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraInkBrush}"
+                           VerticalAlignment="Center" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <Button Grid.Column="1"
+                  Classes="pill-accent"
+                  Command="{Binding AddEventCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Path Classes="icon icon-sm icon-on-primary" Data="{StaticResource IconPlus}" VerticalAlignment="Center" />
+              <TextBlock Text="Event" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Grid.Column="2"
+                  Classes="circle-icon"
+                  Command="{Binding LoadCommand}"
+                  ToolTip.Tip="Refresh itinerary">
+            <Path Classes="icon icon-sm" Data="{StaticResource IconRefresh}" />
+          </Button>
+        </Grid>
+
+        <!-- Out-of-Range Resolution Banner -->
+        <StackPanel Grid.Row="1" Margin="16,0,16,10" IsVisible="{Binding HasOutOfRangeEvents}">
+          <Button Classes="destructive"
+                  Content="{Binding OutOfRangeSummary}"
+                  Command="{Binding ResolveOutOfRangeCommand}"
+                  HorizontalAlignment="Stretch" />
+        </StackPanel>
+
+        <!-- Single-Day Container -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+          <Border Classes="card" Margin="16,0,16,28" Padding="18">
+            <StackPanel Spacing="14">
+              <!-- Selected Day Heading -->
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Grid.Column="0"
+                           Text="{Binding SelectedDayHeading}"
+                           Classes="h2"
+                           FontSize="17"
+                           TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Border Grid.Column="1"
+                        Classes="badge-forest"
+                        VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedDayEventCountLabel}"
+                             FontSize="11"
+                             FontWeight="SemiBold"
+                             Foreground="{DynamicResource WayraForestBrush}" />
+                </Border>
+              </Grid>
+
+              <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" />
+
+              <!-- Empty Day State -->
+              <StackPanel Spacing="10"
+                          HorizontalAlignment="Center"
+                          Margin="8,24"
+                          IsVisible="{Binding ShowEmptyDayState}">
+                <Border Width="44" Height="44" CornerRadius="22"
+                        Background="{DynamicResource WayraForestSoftBrush}"
+                        HorizontalAlignment="Center">
+                  <Path Classes="icon icon-forest"
+                        Data="{StaticResource IconCalendar}"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="No events scheduled"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraInkBrush}"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Press + Event to add your first plan for this day."
+                           Classes="muted"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+
+              <!-- Chronological Event Feed -->
+              <ItemsControl ItemsSource="{Binding SelectedDayEvents}"
+                            IsVisible="{Binding HasSelectedDayEvents}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Spacing="10" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:DayEventFeedItemViewModel">
+                    <Button Classes="feed-card"
+                            Command="{Binding OpenCommand}"
+                            CommandParameter="{Binding Model}">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding TimeRangeLabel}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource WayraForestBrush}" />
+                            <Border Classes="badge-teal"
+                                    Padding="8,2"
+                                    IsVisible="{Binding IsActivityCategory}">
+                              <TextBlock Text="{Binding CategoryBadgeLabel}"
+                                         FontSize="10"
+                                         FontWeight="SemiBold"
+                                         Foreground="{DynamicResource WayraTealBrush}" />
+                            </Border>
+                            <Border Classes="badge-amber"
+                                    Padding="8,2"
+                                    IsVisible="{Binding IsMealCategory}">
+                              <TextBlock Text="{Binding CategoryBadgeLabel}"
+                                         FontSize="10"
+                                         FontWeight="SemiBold"
+                                         Foreground="{DynamicResource WayraAmberBrush}" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding Title}"
+                                     FontSize="15"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource WayraInkBrush}"
+                                     TextWrapping="Wrap" />
+                          <StackPanel Orientation="Horizontal"
+                                      Spacing="6"
+                                      IsVisible="{Binding HasLocation}">
+                            <Path Classes="icon icon-sm icon-muted"
+                                  MaxWidth="13"
+                                  MaxHeight="13"
+                                  Data="{StaticResource IconMapPin}"
+                                  VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Location}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource WayraMutedInkBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Path Grid.Column="1"
+                              Classes="icon icon-sm icon-muted"
+                              Data="{StaticResource IconChevronRight}"
+                              VerticalAlignment="Center" />
+                      </Grid>
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- Details Tab -->
+      <ScrollViewer VerticalScrollBarVisibility="Auto" IsVisible="{Binding ShowDetailsContent}">
+        <StackPanel Margin="16,8,16,32" Spacing="16" MaxWidth="520">
+          <Border Classes="card">
+            <StackPanel Spacing="14">
+              <TextBlock Text="Trip details" Classes="h2" />
+
+              <StackPanel Spacing="6">
+                <TextBlock Text="Destination" Classes="label" />
+                <TextBox Classes="shad"
+                         Text="{Binding EditDestination}"
+                         MaxLength="100"
+                         IsEnabled="{Binding !IsSavingDetails}" />
+              </StackPanel>
+
+              <StackPanel Spacing="6">
+                <TextBlock Text="Travel dates" Classes="label" />
+                <Button Classes="field-picker"
+                        Command="{Binding OpenEditDatePickerCommand}"
+                        IsEnabled="{Binding !IsSavingDetails}">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Grid.Column="0"
+                            Width="36" Height="36" CornerRadius="10"
+                            Background="{DynamicResource WayraForestSoftBrush}">
+                      <Path Classes="icon icon-sm icon-forest"
+                            Data="{StaticResource IconCalendar}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding EditDateRangeText}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WayraInkBrush}"
+                               VerticalAlignment="Center" />
+                      <Path Grid.Column="2"
+                            Classes="icon icon-sm icon-muted"
+                            Data="{StaticResource IconChevronRight}"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Trip budget" Classes="label" />
+                  <TextBox Classes="shad"
+                           Text="{Binding EditBudgetText}"
+                           MaxLength="16"
+                           PlaceholderText="0.00"
+                           IsEnabled="{Binding !IsSavingDetails}">
+                    <TextBox.InnerLeftContent>
+                      <TextBlock Text="$"
+                                 Margin="12,0,2,0"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource WayraMutedInkBrush}"
+                                 VerticalAlignment="Center" />
+                    </TextBox.InnerLeftContent>
+                  </TextBox>
+                </StackPanel>
+
+                <StackPanel Spacing="6">
+                  <TextBlock Text="Notes" Classes="label" />
+                <TextBox Classes="shad"
+                         Text="{Binding EditNotes}"
+                         MaxLength="1000"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         MinHeight="104"
+                         VerticalContentAlignment="Top"
+                         IsEnabled="{Binding !IsSavingDetails}" />
+              </StackPanel>
+
+              <Border Classes="alert-error" IsVisible="{Binding HasDetailsError}">
+                <TextBlock Text="{Binding DetailsError}"
+                           Foreground="{DynamicResource WayraDangerBrush}"
+                           TextWrapping="Wrap" />
+              </Border>
+
+              <Border Classes="badge-forest" IsVisible="{Binding HasDetailsSuccess}" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding DetailsSuccessMessage}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraForestBrush}" />
+              </Border>
+
+              <Button Classes="pill-primary"
+                      Content="{Binding SaveDetailsButtonText}"
+                      Command="{Binding SaveDetailsCommand}"
+                      IsEnabled="{Binding !IsSavingDetails}"
+                      HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Danger zone" Classes="label" Foreground="{DynamicResource WayraDangerBrush}" />
+              <Button Classes="destructive"
+                      Content="Delete trip"
+                      Command="{Binding RequestDeleteTripCommand}"
+                      IsVisible="{Binding !IsConfirmingDeleteTrip}"
+                      HorizontalAlignment="Stretch" />
+
+              <StackPanel Spacing="8" IsVisible="{Binding IsConfirmingDeleteTrip}">
+                <TextBlock Text="Delete this trip and all its scheduled events permanently?"
+                           Classes="muted"
+                           TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                  <Button Grid.Column="0" Classes="outline" Content="Cancel" Command="{Binding CancelDeleteTripCommand}" HorizontalAlignment="Stretch" />
+                  <Button Grid.Column="1" Classes="destructive" Content="Confirm delete" Command="{Binding ConfirmDeleteTripCommand}" HorizontalAlignment="Stretch" />
+                </Grid>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,576 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Typography -->
+  <Style Selector="TextBlock.h1">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.h2">
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.body">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.muted">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraMutedInkBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <!-- Vector Stroke Icons -->
+  <Style Selector="Path.icon">
+    <Setter Property="MaxWidth" Value="18" />
+    <Setter Property="MaxHeight" Value="18" />
+    <Setter Property="Stretch" Value="Uniform" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Stroke" Value="{DynamicResource WayraInkBrush}" />
+    <Setter Property="StrokeThickness" Value="1.8" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="Path.icon-sm">
+    <Setter Property="MaxWidth" Value="16" />
+    <Setter Property="MaxHeight" Value="16" />
+  </Style>
+  <Style Selector="Path.icon-forest">
+    <Setter Property="Stroke" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Path.icon-orange">
+    <Setter Property="Stroke" Value="{DynamicResource WayraOrangeBrush}" />
+  </Style>
+  <Style Selector="Path.icon-muted">
+    <Setter Property="Stroke" Value="{DynamicResource WayraMutedInkBrush}" />
+  </Style>
+  <Style Selector="Path.icon-on-primary">
+    <Setter Property="Stroke" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Path.icon-white">
+    <Setter Property="Stroke" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Path.icon-danger">
+    <Setter Property="Stroke" Value="{DynamicResource WayraDangerBrush}" />
+  </Style>
+  <Style Selector="Path.icon-teal">
+    <Setter Property="Stroke" Value="{DynamicResource WayraTealBrush}" />
+  </Style>
+  <Style Selector="Path.icon-coral">
+    <Setter Property="Stroke" Value="{DynamicResource WayraCoralBrush}" />
+  </Style>
+  <Style Selector="Path.icon-blue">
+    <Setter Property="Stroke" Value="{DynamicResource WayraBlueBrush}" />
+  </Style>
+  <Style Selector="Path.icon-amber">
+    <Setter Property="Stroke" Value="{DynamicResource WayraAmberBrush}" />
+  </Style>
+
+  <!-- Mobbin-Inspired Surfaces & Badges -->
+  <Style Selector="Border.card">
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Padding" Value="18" />
+    <Setter Property="BoxShadow" Value="0 2 12 0 #0D1A2420" />
+  </Style>
+
+  <Style Selector="Border.sand-panel">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <Style Selector="Border.badge-forest">
+    <Setter Property="Background" Value="{DynamicResource WayraForestSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-orange">
+    <Setter Property="Background" Value="{DynamicResource WayraOrangeSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-sand">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-teal">
+    <Setter Property="Background" Value="{DynamicResource WayraTealSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-amber">
+    <Setter Property="Background" Value="{DynamicResource WayraAmberSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-coral">
+    <Setter Property="Background" Value="{DynamicResource WayraCoralSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-blue">
+    <Setter Property="Background" Value="{DynamicResource WayraBlueSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-danger">
+    <Setter Property="Background" Value="{DynamicResource WayraDangerSoftBrush}" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="10,4" />
+  </Style>
+
+  <Style Selector="Border.badge-forest > TextBlock, Border.badge-orange > TextBlock, Border.badge-sand > TextBlock, Border.badge-teal > TextBlock, Border.badge-amber > TextBlock, Border.badge-coral > TextBlock, Border.badge-blue > TextBlock, Border.badge-danger > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Border.alert-error">
+    <Setter Property="Background" Value="{DynamicResource WayraDangerSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraDangerBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12" />
+  </Style>
+
+  <!-- Touch-First Inputs -->
+  <Style Selector="TextBox.shad">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="DatePicker.shad, TimePicker.shad">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="ComboBox.shad">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <!-- Touch-First Buttons -->
+  <Style Selector="Button">
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="Button.primary">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="16,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="Button.accent">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="16,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="Button.outline">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+  <Style Selector="Button.outline:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <Style Selector="Button.ghost">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <Style Selector="Button.destructive">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraDangerSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraDangerBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraDangerBrush}" />
+  </Style>
+
+  <Style Selector="Button.icon-btn">
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+
+  <!-- Navigation & Segmented Tabs -->
+  <Style Selector="Button.nav-tab">
+    <Setter Property="MinHeight" Value="46" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraMutedInkBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.nav-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.nav-tab.active">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.nav-tab.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <Style Selector="Button.seg-tab">
+    <Setter Property="MinHeight" Value="38" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraMutedInkBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector="Button.seg-tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.seg-tab.active">
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.seg-tab.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <!-- Mobbin Consumer Controls: Tappable Field Picker, Circle Icon, Pills, Calendar Day, Time Chips -->
+  <Style Selector="Button.field-picker">
+    <Setter Property="MinHeight" Value="52" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.field-picker:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <Style Selector="Button.circle-icon">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.circle-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+  </Style>
+
+  <Style Selector="Button.pill-accent">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="18,6" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.pill-accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="Button.pill-primary">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="Padding" Value="18,6" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+  <Style Selector="Button.pill-primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+
+  <Style Selector="Button.pill-soft">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.pill-soft:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.pill-soft:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <Style Selector="Button.cal-day">
+    <Setter Property="Width" Value="42" />
+    <Setter Property="Height" Value="42" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="21" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.cal-day:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.cal-day:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.cal-day:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.cal-day Border.cal-hover">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.cal-day:pointerover Border.cal-hover">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+  </Style>
+
+  <Style Selector="Button.time-chip">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.time-chip:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.time-chip.active">
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.time-chip.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+  </Style>
+
+  <!-- Showcase Calendar Presets & Floating Capsule Dock -->
+  <Style Selector="Button.preset-pill">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraMutedInkBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.preset-pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraInkBrush}" />
+  </Style>
+  <Style Selector="Button.preset-pill.active">
+    <Setter Property="Background" Value="{DynamicResource WayraSolidContrastBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSolidContrastBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnContrastBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.preset-pill.active /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSolidContrastBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnContrastBrush}" />
+  </Style>
+
+  <Style Selector="Button.dock-item">
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraMutedInkBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.dock-item:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+  </Style>
+  <Style Selector="Button.dock-item.active">
+    <Setter Property="Foreground" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+
+  <Style Selector="Button.dock-fab">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource WayraForestBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.dock-fab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestHoverBrush}" />
+  </Style>
+
+  <Style Selector="Button.feed-card">
+    <Setter Property="Padding" Value="14" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraSandBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.feed-card:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+  <Style Selector="Button.feed-card:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraForestSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WayraForestBrush}" />
+  </Style>
+</Styles>

@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.MainView"
+             x:DataType="vm:MainViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ContentControl Content="{Binding CurrentRootViewModel}" />
+</UserControl>

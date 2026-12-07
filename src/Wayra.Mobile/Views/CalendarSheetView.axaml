@@ -1,0 +1,231 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.CalendarSheetView"
+             x:DataType="vm:CalendarSheetViewModel">
+  <Border Background="{DynamicResource WayraSurfaceBrush}"
+          BorderBrush="{DynamicResource WayraSandBorderBrush}"
+          BorderThickness="0,1,0,0"
+          CornerRadius="28,28,0,0"
+          Padding="20,10,20,22">
+    <StackPanel Spacing="14">
+      <!-- Drag Handle & Close -->
+      <Grid ColumnDefinitions="32,*,32">
+        <Border Grid.Column="1"
+                Width="38" Height="4" CornerRadius="2"
+                Background="{DynamicResource WayraSandBorderBrush}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        <Button Grid.Column="2"
+                Width="32" Height="32" CornerRadius="16" Padding="0"
+                Background="{DynamicResource WayraSandBrush}"
+                Command="{Binding CancelCommand}"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Close">
+          <Path Classes="icon icon-sm icon-muted" MaxWidth="14" MaxHeight="14" Data="{StaticResource IconClose}" />
+        </Button>
+      </Grid>
+
+      <!-- Preset Range Pills (Phone #2 Layout) -->
+      <StackPanel Spacing="8" IsVisible="{Binding IsRangeMode}">
+        <UniformGrid Columns="4">
+          <Button Classes="preset-pill"
+                  Classes.active="{Binding IsWeekendPreset}"
+                  HorizontalAlignment="Stretch"
+                  Margin="0,0,4,0"
+                  Content="Weekend"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="Weekend" />
+          <Button Classes="preset-pill"
+                  Classes.active="{Binding IsFiveNightsPreset}"
+                  HorizontalAlignment="Stretch"
+                  Margin="2,0,2,0"
+                  Content="5 Nights"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="5N" />
+          <Button Classes="preset-pill"
+                  Classes.active="{Binding IsOneWeekPreset}"
+                  HorizontalAlignment="Stretch"
+                  Margin="2,0,2,0"
+                  Content="1 Week"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="1W" />
+          <Button Classes="preset-pill"
+                  Classes.active="{Binding IsTwoWeeksPreset}"
+                  HorizontalAlignment="Stretch"
+                  Margin="4,0,0,0"
+                  Content="2 Weeks"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="2W" />
+        </UniformGrid>
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+          <Button Grid.Column="0"
+                  Classes="preset-pill"
+                  Classes.active="{Binding IsSameDayPreset}"
+                  HorizontalAlignment="Stretch"
+                  Content="Same Day"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="SameDay" />
+          <Button Grid.Column="1"
+                  Classes="preset-pill"
+                  Classes.active="{Binding IsCustomPreset}"
+                  HorizontalAlignment="Stretch"
+                  Content="Custom"
+                  Command="{Binding ApplyPresetCommand}"
+                  CommandParameter="Custom" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Date Period Summary Row -->
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding PeriodLabel}"
+                   FontSize="13"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource WayraInkBrush}"
+                   VerticalAlignment="Center" />
+        <Border Grid.Column="1"
+                Classes="badge-forest"
+                HorizontalAlignment="Right"
+                IsVisible="{Binding HasSubheadBadge}">
+          <TextBlock Text="{Binding SubheadBadgeText}"
+                     FontSize="11"
+                     FontWeight="SemiBold"
+                     Foreground="{DynamicResource WayraForestBrush}" />
+        </Border>
+        <TextBlock Grid.Column="2"
+                   Text="{Binding HeadlineText}"
+                   FontSize="13"
+                   Foreground="{DynamicResource WayraMutedInkBrush}"
+                   VerticalAlignment="Center" />
+      </Grid>
+
+      <!-- Month Header + Up/Down Navigation -->
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding DisplayedMonthTitle}"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource WayraInkBrush}"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Width="34" Height="34" CornerRadius="17" Padding="0"
+                Background="Transparent"
+                Command="{Binding PreviousMonthCommand}"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Previous month">
+          <Path Classes="icon icon-sm" MaxWidth="16" MaxHeight="16" Data="{StaticResource IconChevronUp}" />
+        </Button>
+        <Button Grid.Column="2"
+                Width="34" Height="34" CornerRadius="17" Padding="0"
+                Background="Transparent"
+                Command="{Binding NextMonthCommand}"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Next month">
+          <Path Classes="icon icon-sm" MaxWidth="16" MaxHeight="16" Data="{StaticResource IconChevronDown}" />
+        </Button>
+      </Grid>
+
+      <!-- Weekday Strip -->
+      <UniformGrid Columns="7">
+        <TextBlock Text="S" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="M" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="T" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="W" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="T" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="F" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+        <TextBlock Text="S" HorizontalAlignment="Center" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraMutedInkBrush}" />
+      </UniformGrid>
+
+      <!-- 42-Cell Single-Month Calendar Grid -->
+      <ItemsControl ItemsSource="{Binding DisplayedCells}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Columns="7" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:CalendarDayCellViewModel">
+            <Grid Height="42">
+              <!-- Continuous Range Band -->
+              <Grid ColumnDefinitions="*,*" Height="34" VerticalAlignment="Center">
+                <Border Grid.Column="0"
+                        Grid.ColumnSpan="2"
+                        Background="{DynamicResource WayraRangeBandBrush}"
+                        IsVisible="{Binding ShowFullRangeBand}" />
+                <Border Grid.Column="1"
+                        Background="{DynamicResource WayraRangeBandBrush}"
+                        IsVisible="{Binding ShowRightHalfBand}" />
+                <Border Grid.Column="0"
+                        Background="{DynamicResource WayraRangeBandBrush}"
+                        IsVisible="{Binding ShowLeftHalfBand}" />
+              </Grid>
+
+              <!-- Day Tap Target + Centered Selection / Today Circles -->
+              <Button Classes="cal-day"
+                      Width="42"
+                      Height="42"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      Command="{Binding SelectDayCommand}"
+                      CommandParameter="{Binding}"
+                      IsEnabled="{Binding IsSelectable}">
+                <Grid Width="34"
+                      Height="34"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center">
+                  <!-- Hover Circle (non-selected selectable days) -->
+                  <Border Classes="cal-hover"
+                          CornerRadius="17"
+                          IsVisible="{Binding !IsSelectedEndpoint}" />
+
+                  <!-- Today Indicator Ring -->
+                  <Border CornerRadius="17"
+                          BorderBrush="{DynamicResource WayraForestBrush}"
+                          BorderThickness="1.5"
+                          IsVisible="{Binding ShowTodayRing}" />
+
+                  <!-- Endpoint Selection Circle -->
+                  <Border CornerRadius="17"
+                          Background="{DynamicResource WayraForestBrush}"
+                          IsVisible="{Binding IsSelectedEndpoint}" />
+
+                  <TextBlock Text="{Binding DayText}"
+                             FontSize="13"
+                             FontWeight="Medium"
+                             TextAlignment="Center"
+                             Foreground="{DynamicResource WayraInkBrush}"
+                             Classes.endpoint="{Binding IsSelectedEndpoint}"
+                             Classes.dimmed="{Binding ShowDimmedText}"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center">
+                    <TextBlock.Styles>
+                      <Style Selector="TextBlock.endpoint">
+                        <Setter Property="FontWeight" Value="Bold" />
+                        <Setter Property="Foreground" Value="{DynamicResource WayraOnPrimaryBrush}" />
+                      </Style>
+                      <Style Selector="TextBlock.dimmed">
+                        <Setter Property="Foreground" Value="{DynamicResource WayraDisabledInkBrush}" />
+                      </Style>
+                    </TextBlock.Styles>
+                  </TextBlock>
+                </Grid>
+              </Button>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Save Button -->
+      <Button Classes="pill-accent"
+              Content="Save dates"
+              Command="{Binding SaveCommand}"
+              IsEnabled="{Binding CanSave}"
+              HorizontalAlignment="Stretch" />
+    </StackPanel>
+  </Border>
+</UserControl>

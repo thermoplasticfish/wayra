@@ -1,0 +1,322 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.BudgetOverviewView"
+             x:DataType="vm:BudgetOverviewViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,8,18,100" Spacing="16">
+      <!-- Top Hero Stat + Edit Budget & Refresh -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Grid.Column="0" Spacing="2">
+          <TextBlock Text="Total Budget"
+                     FontSize="12"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+          <TextBlock Text="{Binding TotalBudgetLabel}"
+                     FontSize="32"
+                     FontWeight="Light"
+                     Foreground="{DynamicResource WayraInkBrush}"
+                     TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="pill-soft"
+                  IsVisible="{Binding HasSelectedTrip}"
+                  Command="{Binding BeginEditBudgetCommand}"
+                  VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Path Classes="icon icon-sm icon-forest"
+                    MaxWidth="13" MaxHeight="13"
+                    Data="{StaticResource IconEdit}"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{Binding EditBudgetButtonLabel}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+
+          <Button Classes="circle-icon"
+                  Width="34" Height="34" CornerRadius="17"
+                  VerticalAlignment="Center"
+                  Command="{Binding LoadCommand}"
+                  ToolTip.Tip="Refresh budget">
+            <Path Classes="icon icon-sm"
+                  MaxWidth="15" MaxHeight="15"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Data="{StaticResource IconRefresh}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Loading State -->
+      <Border Classes="card" IsVisible="{Binding IsLoading}">
+        <StackPanel Spacing="10" HorizontalAlignment="Center" Margin="0,10">
+          <ProgressBar IsIndeterminate="True" Width="160" Foreground="{DynamicResource WayraForestBrush}" />
+          <TextBlock Text="Loading trip budget..." Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Error State -->
+      <Border Classes="alert-error" IsVisible="{Binding HasError}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding ErrorMessage}"
+                     Foreground="{DynamicResource WayraDangerBrush}"
+                     TextWrapping="Wrap" />
+          <Button Classes="outline"
+                  Content="Retry"
+                  Command="{Binding LoadCommand}"
+                  HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- Empty State (No Trips Yet) -->
+      <Border Classes="card" Padding="22" IsVisible="{Binding ShowEmptyState}">
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
+          <Border Width="48" Height="48" CornerRadius="24"
+                  Background="{DynamicResource WayraForestSoftBrush}"
+                  HorizontalAlignment="Center">
+            <Path Classes="icon icon-forest"
+                  Data="{StaticResource IconWallet}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="No trip budgets yet" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="Create a trip to set a total budget and track your activity and meal costs."
+                     Classes="muted"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center" />
+          <Button Classes="pill-accent"
+                  Content="+ New Trip"
+                  Command="{Binding CreateTripCommand}"
+                  HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Active Trip Budget Breakdown -->
+      <StackPanel Spacing="16" IsVisible="{Binding ShowBudgetContent}">
+        <!-- Trip Selector -->
+        <ComboBox Classes="shad"
+                  ItemsSource="{Binding TripOptions}"
+                  SelectedItem="{Binding SelectedTrip}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:TripBudgetOptionViewModel">
+              <TextBlock Text="{Binding DropdownLabel}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         VerticalAlignment="Center" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <!-- Inline Budget Editor Card -->
+        <Border Classes="card" Padding="16" IsVisible="{Binding IsEditingBudget}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="Set trip budget" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding EditBudgetText}"
+                     MaxLength="16"
+                     PlaceholderText="0.00"
+                     IsEnabled="{Binding !IsSavingBudget}">
+              <TextBox.InnerLeftContent>
+                <TextBlock Text="$"
+                           Margin="12,0,2,0"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraMutedInkBrush}"
+                           VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+            </TextBox>
+
+            <Border Classes="alert-error" IsVisible="{Binding HasBudgetEditError}">
+              <TextBlock Text="{Binding BudgetEditError}"
+                         Foreground="{DynamicResource WayraDangerBrush}"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <Button Grid.Column="0"
+                      Classes="outline"
+                      Content="Cancel"
+                      Command="{Binding CancelEditBudgetCommand}"
+                      IsEnabled="{Binding !IsSavingBudget}"
+                      HorizontalAlignment="Stretch" />
+              <Button Grid.Column="1"
+                      Classes="pill-accent"
+                      Content="{Binding SaveBudgetButtonText}"
+                      Command="{Binding SaveBudgetCommand}"
+                      IsEnabled="{Binding !IsSavingBudget}"
+                      HorizontalAlignment="Stretch" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Multi-Segment Donut Ring (Total Budget Filled by Category Expenses) -->
+        <Grid Width="188" Height="188" HorizontalAlignment="Center" Margin="0,6">
+          <!-- Total Budget Track -->
+          <Arc Width="188" Height="188"
+               StartAngle="-90"
+               SweepAngle="360"
+               Stroke="{DynamicResource WayraSandBorderBrush}"
+               StrokeThickness="18" />
+
+          <!-- Activities Segment (Teal) -->
+          <Arc Width="188" Height="188"
+               StartAngle="{Binding ActivityStartAngle}"
+               SweepAngle="{Binding ActivitySweepAngle}"
+               IsVisible="{Binding ShowActivityArc}"
+               Stroke="{DynamicResource WayraTealBrush}"
+               StrokeThickness="18"
+               StrokeLineCap="Flat" />
+
+          <!-- Meals Segment (Amber) -->
+          <Arc Width="188" Height="188"
+               StartAngle="{Binding MealStartAngle}"
+               SweepAngle="{Binding MealSweepAngle}"
+               IsVisible="{Binding ShowMealArc}"
+               Stroke="{DynamicResource WayraAmberBrush}"
+               StrokeThickness="18"
+               StrokeLineCap="Flat" />
+
+          <!-- Travel Segment (Coral / Red) -->
+          <Arc Width="188" Height="188"
+               StartAngle="{Binding TravelStartAngle}"
+               SweepAngle="{Binding TravelSweepAngle}"
+               IsVisible="{Binding ShowTravelArc}"
+               Stroke="{DynamicResource WayraCoralBrush}"
+               StrokeThickness="18"
+               StrokeLineCap="Flat" />
+
+          <!-- Lodging Segment (Blue) -->
+          <Arc Width="188" Height="188"
+               StartAngle="{Binding LodgingStartAngle}"
+               SweepAngle="{Binding LodgingSweepAngle}"
+               IsVisible="{Binding ShowLodgingArc}"
+               Stroke="{DynamicResource WayraBlueBrush}"
+               StrokeThickness="18"
+               StrokeLineCap="Flat" />
+
+          <!-- Center Spend Summary -->
+          <StackPanel HorizontalAlignment="Center"
+                      VerticalAlignment="Center"
+                      MaxWidth="136"
+                      Spacing="2">
+            <TextBlock Text="Spent"
+                       FontSize="12"
+                       Foreground="{DynamicResource WayraMutedInkBrush}"
+                       HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding TotalSpentLabel}"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource WayraInkBrush}"
+                       HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding RemainingSummaryLabel}"
+                       FontSize="11"
+                       FontWeight="Medium"
+                       IsVisible="{Binding IsWithinBudget}"
+                       Foreground="{DynamicResource WayraMutedInkBrush}"
+                       HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding RemainingSummaryLabel}"
+                       FontSize="11"
+                       FontWeight="SemiBold"
+                       IsVisible="{Binding IsOverBudget}"
+                       Foreground="{DynamicResource WayraDangerBrush}"
+                       HorizontalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+
+        <!-- Categories List (Sorted Most to Least Money) -->
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0"
+                       Text="Categories"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource WayraInkBrush}"
+                       VerticalAlignment="Center" />
+            <Border Grid.Column="1" Classes="badge-sand" Padding="10,3" VerticalAlignment="Center">
+              <TextBlock Text="{Binding PlannedTripsBadge}"
+                         FontSize="11"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource WayraMutedInkBrush}" />
+            </Border>
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding Categories}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="10" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:BudgetCategoryRowViewModel">
+                <Border Classes="card" Padding="14">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <!-- Category Icon Matching Pie Chart Color -->
+                    <Grid Grid.Column="0" Width="42" Height="42" VerticalAlignment="Center">
+                      <Border Width="42" Height="42" CornerRadius="21"
+                              Background="{DynamicResource WayraTealSoftBrush}"
+                              IsVisible="{Binding IsActivity}">
+                        <Path Classes="icon icon-teal"
+                              Data="{StaticResource IconCompass}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                      </Border>
+
+                      <Border Width="42" Height="42" CornerRadius="21"
+                              Background="{DynamicResource WayraAmberSoftBrush}"
+                              IsVisible="{Binding IsMeal}">
+                        <Path Classes="icon icon-amber"
+                              Data="{StaticResource IconUtensils}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                      </Border>
+
+                      <Border Width="42" Height="42" CornerRadius="21"
+                              Background="{DynamicResource WayraCoralSoftBrush}"
+                              IsVisible="{Binding IsTravel}">
+                        <Path Classes="icon icon-coral"
+                              Data="{StaticResource IconPlane}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                      </Border>
+
+                      <Border Width="42" Height="42" CornerRadius="21"
+                              Background="{DynamicResource WayraBlueSoftBrush}"
+                              IsVisible="{Binding IsLodging}">
+                        <Path Classes="icon icon-blue"
+                              Data="{StaticResource IconBed}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                      </Border>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}"
+                                 FontSize="14"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource WayraInkBrush}" />
+                      <TextBlock Text="{Binding Subtitle}"
+                                 FontSize="12"
+                                 Foreground="{DynamicResource WayraMutedInkBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding CostLabel}"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WayraInkBrush}"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,249 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.EventDetailView"
+             x:DataType="vm:EventDetailViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,16,18,32" Spacing="16" MaxWidth="520">
+      <!-- Event Overview Card -->
+      <Border Classes="card">
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Title}"
+                     Classes="h1"
+                     FontSize="22"
+                     TextWrapping="Wrap" />
+
+          <!-- Date Row -->
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Grid.Column="0"
+                    Width="38" Height="38" CornerRadius="10"
+                    Background="{DynamicResource WayraForestSoftBrush}"
+                    VerticalAlignment="Center">
+              <Path Classes="icon icon-sm icon-forest"
+                    Data="{StaticResource IconCalendar}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Date" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+              <TextBlock Text="{Binding DateLabel}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Time & Duration Row -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Border Grid.Column="0"
+                    Width="38" Height="38" CornerRadius="10"
+                    Background="{DynamicResource WayraTealSoftBrush}"
+                    VerticalAlignment="Center">
+              <Path Classes="icon icon-sm icon-teal"
+                    Data="{StaticResource IconClock}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Time" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+              <TextBlock Text="{Binding TimeRangeLabel}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}" />
+            </StackPanel>
+            <Border Grid.Column="2"
+                    Classes="badge-orange"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding DurationLabel}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraOrangeBrush}" />
+            </Border>
+          </Grid>
+
+          <!-- Category & Cost Row -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Grid Grid.Column="0" Width="38" Height="38" VerticalAlignment="Center">
+              <Border Width="38" Height="38" CornerRadius="10"
+                      Background="{DynamicResource WayraTealSoftBrush}"
+                      IsVisible="{Binding IsActivityCategory}">
+                <Path Classes="icon icon-sm icon-teal"
+                      Data="{StaticResource IconCompass}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+              </Border>
+              <Border Width="38" Height="38" CornerRadius="10"
+                      Background="{DynamicResource WayraAmberSoftBrush}"
+                      IsVisible="{Binding IsMealCategory}">
+                <Path Classes="icon icon-sm icon-amber"
+                      Data="{StaticResource IconUtensils}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+              </Border>
+            </Grid>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Category" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+              <TextBlock Text="{Binding CategoryLabel}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}" />
+            </StackPanel>
+            <Border Grid.Column="2"
+                    Classes="badge-forest"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding CostLabel}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraForestBrush}" />
+            </Border>
+          </Grid>
+
+          <!-- Location Row -->
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding HasLocation}">
+            <Border Grid.Column="0"
+                    Width="38" Height="38" CornerRadius="10"
+                    Background="{DynamicResource WayraCoralSoftBrush}"
+                    VerticalAlignment="Center">
+              <Path Classes="icon icon-sm icon-coral"
+                    Data="{StaticResource IconMapPin}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <TextBlock Text="Location" FontSize="11" Foreground="{DynamicResource WayraMutedInkBrush}" />
+              <TextBlock Text="{Binding Location}"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}"
+                         TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Notes Block -->
+          <StackPanel Spacing="8" IsVisible="{Binding HasNotes}">
+            <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" />
+            <TextBlock Text="Notes" Classes="label" />
+            <Border Classes="sand-panel">
+              <TextBlock Text="{Binding Notes}"
+                         Classes="body"
+                         TextWrapping="Wrap" />
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Google Maps Display Container (for events with a location) -->
+      <Border Classes="card"
+              Padding="0"
+              ClipToBounds="True"
+              IsVisible="{Binding HasLocation}">
+        <StackPanel Spacing="0">
+          <Grid Height="184" Background="{DynamicResource WayraSandBrush}">
+            <!-- Subtle Map Grid Backdrop -->
+            <Grid Opacity="0.45">
+              <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" VerticalAlignment="Top" Margin="0,46,0,0" />
+              <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" VerticalAlignment="Top" Margin="0,92,0,0" />
+              <Border Height="1" Background="{DynamicResource WayraSandBorderBrush}" VerticalAlignment="Top" Margin="0,138,0,0" />
+              <Border Width="1" Background="{DynamicResource WayraSandBorderBrush}" HorizontalAlignment="Left" Margin="72,0,0,0" />
+              <Border Width="1" Background="{DynamicResource WayraSandBorderBrush}" HorizontalAlignment="Center" />
+              <Border Width="1" Background="{DynamicResource WayraSandBorderBrush}" HorizontalAlignment="Right" Margin="0,0,72,0" />
+            </Grid>
+
+            <Border Classes="badge-sand"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="12">
+              <TextBlock Text="Google Maps"
+                         FontSize="11"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraMutedInkBrush}" />
+            </Border>
+
+            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20,0">
+              <Border Width="44" Height="44" CornerRadius="22"
+                      Background="{DynamicResource WayraCoralSoftBrush}"
+                      HorizontalAlignment="Center">
+                <Path Classes="icon icon-coral"
+                      Data="{StaticResource IconMapPin}"
+                      HorizontalAlignment="Center"
+                      VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="Map preview"
+                         FontSize="14"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraInkBrush}"
+                         HorizontalAlignment="Center" />
+              <TextBlock Text="Google Maps view will appear here"
+                         FontSize="12"
+                         Foreground="{DynamicResource WayraMutedInkBrush}"
+                         HorizontalAlignment="Center"
+                         TextAlignment="Center" />
+            </StackPanel>
+          </Grid>
+
+          <Border Padding="14,10"
+                  Background="{DynamicResource WayraSurfaceBrush}"
+                  BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                  BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <Path Grid.Column="0"
+                    Classes="icon icon-sm icon-coral"
+                    Data="{StaticResource IconMapPin}"
+                    VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Location}"
+                         FontSize="12"
+                         FontWeight="Medium"
+                         Foreground="{DynamicResource WayraInkBrush}"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="alert-error" IsVisible="{Binding HasError}">
+        <TextBlock Text="{Binding ErrorMessage}"
+                   Foreground="{DynamicResource WayraDangerBrush}"
+                   TextWrapping="Wrap" />
+      </Border>
+
+      <StackPanel Spacing="10">
+        <Button Classes="pill-accent"
+                Content="Edit event"
+                Command="{Binding EditEventCommand}"
+                IsEnabled="{Binding !IsDeleting}"
+                HorizontalAlignment="Stretch" />
+
+        <Button Classes="outline"
+                Content="Delete event"
+                Command="{Binding RequestDeleteCommand}"
+                IsVisible="{Binding !IsConfirmingDelete}"
+                IsEnabled="{Binding !IsDeleting}"
+                HorizontalAlignment="Stretch" />
+
+        <Border Classes="alert-error" IsVisible="{Binding IsConfirmingDelete}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Delete this itinerary event?"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource WayraDangerBrush}" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <Button Grid.Column="0"
+                      Classes="outline"
+                      Content="Cancel"
+                      Command="{Binding CancelDeleteCommand}"
+                      HorizontalAlignment="Stretch" />
+              <Button Grid.Column="1"
+                      Classes="destructive"
+                      Content="Delete"
+                      Command="{Binding ConfirmDeleteCommand}"
+                      HorizontalAlignment="Stretch" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

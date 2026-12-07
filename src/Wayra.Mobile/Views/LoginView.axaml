@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.LoginView"
+             x:DataType="vm:LoginViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <Grid RowDefinitions="*,Auto,*" Margin="20,32">
+      <StackPanel Grid.Row="1" Spacing="22" MaxWidth="420" HorizontalAlignment="Stretch">
+        <!-- Brand Hero -->
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
+          <Border Width="68" Height="68" CornerRadius="22"
+                  Background="{DynamicResource WayraForestBrush}"
+                  HorizontalAlignment="Center"
+                  BoxShadow="0 6 18 0 #261F4D3A">
+            <Path Classes="icon icon-on-primary"
+                  MaxWidth="30" MaxHeight="30"
+                  Data="{StaticResource IconCompass}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="Wayra" Classes="h1" FontSize="28" HorizontalAlignment="Center" />
+          <TextBlock Text="{Binding SubtitleText}"
+                     Classes="muted"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center" />
+        </StackPanel>
+
+        <!-- Auth Card -->
+        <Border Classes="card" Padding="20">
+          <StackPanel Spacing="14">
+            <Border Classes="badge-sand" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding ModeBadgeText}"
+                         FontSize="12"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource WayraForestBrush}" />
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Email" Classes="label" />
+              <TextBox Classes="shad"
+                       Text="{Binding Email}"
+                       PlaceholderText="you@example.com"
+                       IsEnabled="{Binding CanSubmit}" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="Password" Classes="label" />
+              <TextBox Classes="shad"
+                       Text="{Binding Password}"
+                       PasswordChar="•"
+                       PlaceholderText="At least 8 characters"
+                       IsEnabled="{Binding CanSubmit}" />
+            </StackPanel>
+
+            <Border Classes="alert-error" IsVisible="{Binding HasError}">
+              <TextBlock Text="{Binding ErrorMessage}"
+                         Foreground="{DynamicResource WayraDangerBrush}"
+                         FontSize="13"
+                         TextWrapping="Wrap" />
+            </Border>
+
+            <Button Classes="pill-primary"
+                    Content="{Binding SubmitButtonText}"
+                    Command="{Binding SubmitCommand}"
+                    IsEnabled="{Binding CanSubmit}"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,4,0,0" />
+
+            <Button Classes="ghost"
+                    Content="{Binding ToggleModeText}"
+                    Command="{Binding ToggleModeCommand}"
+                    IsEnabled="{Binding CanSubmit}"
+                    HorizontalAlignment="Stretch" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

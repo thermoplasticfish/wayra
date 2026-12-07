@@ -1,0 +1,233 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.TripsView"
+             x:DataType="vm:TripsViewModel"
+             x:Name="TripsRoot"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="18,8,18,100" Spacing="18">
+      <!-- Hero Summary (Phone #3 Style) -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Grid.Column="0" Spacing="2">
+          <TextBlock Text="Total Planned"
+                     FontSize="12"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+          <TextBlock Text="{Binding HeroTotalLabel}"
+                     FontSize="34"
+                     FontWeight="Light"
+                     Foreground="{DynamicResource WayraInkBrush}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="badge-forest"
+                  MinHeight="34"
+                  CornerRadius="10"
+                  Padding="14,6"
+                  VerticalAlignment="Center">
+            <TextBlock Text="{Binding HeroSubPill}"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource WayraForestBrush}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       TextAlignment="Center" />
+          </Border>
+          <Button Classes="circle-icon"
+                  Width="34" Height="34" CornerRadius="17"
+                  VerticalAlignment="Center"
+                  Command="{Binding LoadCommand}"
+                  ToolTip.Tip="Refresh trips">
+            <Path Classes="icon icon-sm"
+                  MaxWidth="15"
+                  MaxHeight="15"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Data="{StaticResource IconRefresh}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <!-- Loading State -->
+      <Border Classes="card" IsVisible="{Binding IsLoading}">
+        <StackPanel Spacing="10" HorizontalAlignment="Center" Margin="0,10">
+          <ProgressBar IsIndeterminate="True" Width="160" Foreground="{DynamicResource WayraForestBrush}" />
+          <TextBlock Text="Loading your trips..." Classes="muted" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Error State -->
+      <Border Classes="alert-error" IsVisible="{Binding HasError}">
+        <StackPanel Spacing="10">
+          <TextBlock Text="{Binding ErrorMessage}"
+                     Foreground="{DynamicResource WayraDangerBrush}"
+                     TextWrapping="Wrap" />
+          <Button Classes="outline"
+                  Content="Retry"
+                  Command="{Binding LoadCommand}"
+                  HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+
+      <!-- Section Header (Transactions-style) -->
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Grid.Column="0"
+                   Text="Trips"
+                   FontSize="17"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource WayraInkBrush}"
+                   VerticalAlignment="Center" />
+        <Button Grid.Column="1"
+                Classes="pill-soft"
+                Content="+ New Trip"
+                VerticalAlignment="Center"
+                Command="{Binding AddTripCommand}" />
+      </Grid>
+
+      <!-- Empty State -->
+      <Border Classes="card" Padding="22" IsVisible="{Binding ShowEmptyState}">
+        <StackPanel Spacing="12" HorizontalAlignment="Center">
+          <Border Width="48" Height="48" CornerRadius="24"
+                  Background="{DynamicResource WayraTealSoftBrush}"
+                  HorizontalAlignment="Center">
+            <Path Classes="icon icon-teal" Data="{StaticResource IconPlane}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="No trips planned yet" Classes="h2" HorizontalAlignment="Center" />
+          <TextBlock Text="Tap + New Trip or the center + button to pick your dates and start planning."
+                     Classes="muted"
+                     TextWrapping="Wrap"
+                     TextAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Trips List Rows (Phone #3 Transactions Style) -->
+      <ItemsControl ItemsSource="{Binding Trips}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:TripCardItemViewModel">
+            <Border Classes="card" Padding="14">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <!-- Jewel-Tinted Circular Icon Badge -->
+                  <Grid Grid.Column="0" Width="44" Height="44" VerticalAlignment="Center">
+                    <Border Width="44" Height="44" CornerRadius="22"
+                            Background="{DynamicResource WayraTealSoftBrush}"
+                            IsVisible="{Binding IsTealVariant}">
+                      <Path Classes="icon icon-teal" Data="{StaticResource IconPlane}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="44" Height="44" CornerRadius="22"
+                            Background="{DynamicResource WayraCoralSoftBrush}"
+                            IsVisible="{Binding IsCoralVariant}">
+                      <Path Classes="icon icon-coral" Data="{StaticResource IconMapPin}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="44" Height="44" CornerRadius="22"
+                            Background="{DynamicResource WayraBlueSoftBrush}"
+                            IsVisible="{Binding IsBlueVariant}">
+                      <Path Classes="icon icon-blue" Data="{StaticResource IconLuggage}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Width="44" Height="44" CornerRadius="22"
+                            Background="{DynamicResource WayraAmberSoftBrush}"
+                            IsVisible="{Binding IsAmberVariant}">
+                      <Path Classes="icon icon-amber" Data="{StaticResource IconCompass}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                  </Grid>
+
+                  <!-- Tappable Center Content -->
+                  <Button Grid.Column="1"
+                          Background="Transparent"
+                          BorderThickness="0"
+                          Padding="0"
+                          HorizontalContentAlignment="Stretch"
+                          Command="{Binding #TripsRoot.((vm:TripsViewModel)DataContext).OpenTripCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{Binding Destination}"
+                                 FontSize="15"
+                                 FontWeight="SemiBold"
+                                 Foreground="{DynamicResource WayraInkBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding DateRangeLabel}"
+                                 FontSize="12"
+                                 Foreground="{DynamicResource WayraMutedInkBrush}" />
+                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                        <Border Classes="badge-forest" CornerRadius="6" Padding="7,2">
+                          <TextBlock Text="{Binding StatusBadge}"
+                                     FontSize="10"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource WayraForestBrush}" />
+                        </Border>
+                        <Border Classes="badge-forest" CornerRadius="6" Padding="7,2">
+                          <TextBlock Text="{Binding EventCountLabel}"
+                                     FontSize="10"
+                                     FontWeight="SemiBold"
+                                     Foreground="{DynamicResource WayraForestBrush}" />
+                        </Border>
+                      </StackPanel>
+                    </StackPanel>
+                  </Button>
+
+                  <!-- Right Duration & Delete -->
+                  <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding NightsLabel}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WayraCoralBrush}"
+                               HorizontalAlignment="Right" />
+                    <Button Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6"
+                            MinWidth="32"
+                            MinHeight="32"
+                            HorizontalAlignment="Right"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Command="{Binding #TripsRoot.((vm:TripsViewModel)DataContext).RequestDeleteCommand}"
+                            CommandParameter="{Binding}"
+                            ToolTip.Tip="Delete trip">
+                      <Path Classes="icon icon-sm icon-muted"
+                            MaxWidth="15"
+                            MaxHeight="15"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Data="{StaticResource IconTrash}" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+
+                <!-- Inline Delete Confirmation -->
+                <Border Classes="alert-error" IsVisible="{Binding IsConfirmingDelete}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="Delete this trip and all its events?"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WayraDangerBrush}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                      <Button Grid.Column="0"
+                              Classes="outline"
+                              MinHeight="38"
+                              Content="Cancel"
+                              Command="{Binding #TripsRoot.((vm:TripsViewModel)DataContext).CancelDeleteCommand}"
+                              CommandParameter="{Binding}"
+                              HorizontalAlignment="Stretch" />
+                      <Button Grid.Column="1"
+                              Classes="destructive"
+                              MinHeight="38"
+                              Content="Delete trip"
+                              Command="{Binding #TripsRoot.((vm:TripsViewModel)DataContext).ConfirmDeleteCommand}"
+                              CommandParameter="{Binding}"
+                              HorizontalAlignment="Stretch" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

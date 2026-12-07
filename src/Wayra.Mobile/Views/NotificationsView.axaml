@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             xmlns:contracts="clr-namespace:Wayra.Domain.Contracts;assembly=Wayra.Domain"
+             x:Class="Wayra.Mobile.Views.NotificationsView"
+             x:DataType="vm:NotificationsViewModel"
+             Background="{DynamicResource WayraBackgroundBrush}">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16,16,16,24" Spacing="12">
+      <Border Classes="sand-panel" Padding="20" IsVisible="{Binding IsEmpty}">
+        <TextBlock Text="No notifications right now." Classes="muted" HorizontalAlignment="Center" />
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="10" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="contracts:NotificationItemDto">
+            <Border Classes="card">
+              <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Grid.Column="0" Text="{Binding Title}" Classes="label" TextWrapping="Wrap" />
+                  <Border Grid.Column="1" Classes="badge-forest">
+                    <TextBlock Text="{Binding Badge}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WayraForestBrush}" />
+                  </Border>
+                </Grid>
+                <TextBlock Text="{Binding Body}" Classes="muted" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

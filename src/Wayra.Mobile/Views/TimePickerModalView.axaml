@@ -1,0 +1,206 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             x:Class="Wayra.Mobile.Views.TimePickerModalView"
+             x:DataType="vm:TimePickerModalViewModel">
+  <Border Width="316"
+          CornerRadius="22"
+          Padding="22"
+          Background="{DynamicResource WayraSurfaceBrush}"
+          BorderBrush="{DynamicResource WayraSandBorderBrush}"
+          BorderThickness="1"
+          BoxShadow="0 14 36 0 #66000000">
+    <StackPanel Spacing="18">
+      <TextBlock Text="{Binding Title}"
+                 FontSize="18"
+                 FontWeight="SemiBold"
+                 Foreground="{DynamicResource WayraInkBrush}" />
+
+      <!-- 3-Row Hour : Minute AM/PM Wheel & Typable Selector -->
+      <Grid RowDefinitions="36,1,50,1,36" ColumnDefinitions="*,Auto,*,16,*">
+        <!-- Top Dimmed Neighbor Row -->
+        <Button Grid.Row="0" Grid.Column="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                PointerWheelChanged="OnHourWheelChanged"
+                Command="{Binding DecrementHourCommand}">
+          <TextBlock Text="{Binding PreviousHourLabel}"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+
+        <Button Grid.Row="0" Grid.Column="2"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                PointerWheelChanged="OnMinuteWheelChanged"
+                Command="{Binding DecrementMinuteCommand}">
+          <TextBlock Text="{Binding PreviousMinuteLabel}"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+
+        <Button Grid.Row="0" Grid.Column="4"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                IsVisible="{Binding ShowTopAm}"
+                Command="{Binding SelectAmCommand}">
+          <TextBlock Text="AM"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+
+        <!-- Upper Hairline Divider -->
+        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5"
+                Height="1"
+                Background="{DynamicResource WayraSandBorderBrush}" />
+
+        <!-- Center Active Editable Row -->
+        <TextBox Grid.Row="2" Grid.Column="0"
+                 Text="{Binding HourText}"
+                 MaxLength="2"
+                 FontSize="22"
+                 FontWeight="Bold"
+                 Foreground="{DynamicResource WayraInkBrush}"
+                 Background="{DynamicResource WayraSandBrush}"
+                 BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                 BorderThickness="1"
+                 CornerRadius="10"
+                 Height="42"
+                 MinHeight="42"
+                 Padding="4,0"
+                 TextAlignment="Center"
+                 HorizontalContentAlignment="Center"
+                 VerticalContentAlignment="Center"
+                 VerticalAlignment="Center"
+                 PointerWheelChanged="OnHourWheelChanged"
+                 LostFocus="OnTimeFieldLostFocus" />
+
+        <TextBlock Grid.Row="2" Grid.Column="1"
+                   Text=":"
+                   FontSize="22"
+                   FontWeight="Bold"
+                   Foreground="{DynamicResource WayraInkBrush}"
+                   Margin="6,0"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+
+        <TextBox Grid.Row="2" Grid.Column="2"
+                 Text="{Binding MinuteText}"
+                 MaxLength="2"
+                 FontSize="22"
+                 FontWeight="Bold"
+                 Foreground="{DynamicResource WayraInkBrush}"
+                 Background="{DynamicResource WayraSandBrush}"
+                 BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                 BorderThickness="1"
+                 CornerRadius="10"
+                 Height="42"
+                 MinHeight="42"
+                 Padding="4,0"
+                 TextAlignment="Center"
+                 HorizontalContentAlignment="Center"
+                 VerticalContentAlignment="Center"
+                 VerticalAlignment="Center"
+                 PointerWheelChanged="OnMinuteWheelChanged"
+                 LostFocus="OnTimeFieldLostFocus" />
+
+        <Button Grid.Row="2" Grid.Column="4"
+                Background="{DynamicResource WayraForestSoftBrush}"
+                BorderThickness="0"
+                CornerRadius="10"
+                Height="42"
+                MinHeight="42"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Center"
+                Command="{Binding ToggleAmPmCommand}">
+          <TextBlock Text="{Binding AmPmLabel}"
+                     FontSize="19"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource WayraForestBrush}" />
+        </Button>
+
+        <!-- Lower Hairline Divider -->
+        <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="5"
+                Height="1"
+                Background="{DynamicResource WayraSandBorderBrush}" />
+
+        <!-- Bottom Dimmed Neighbor Row -->
+        <Button Grid.Row="4" Grid.Column="0"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                PointerWheelChanged="OnHourWheelChanged"
+                Command="{Binding IncrementHourCommand}">
+          <TextBlock Text="{Binding NextHourLabel}"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+
+        <Button Grid.Row="4" Grid.Column="2"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                PointerWheelChanged="OnMinuteWheelChanged"
+                Command="{Binding IncrementMinuteCommand}">
+          <TextBlock Text="{Binding NextMinuteLabel}"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+
+        <Button Grid.Row="4" Grid.Column="4"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="0"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                IsVisible="{Binding ShowBottomPm}"
+                Command="{Binding SelectPmCommand}">
+          <TextBlock Text="PM"
+                     FontSize="18"
+                     Opacity="0.45"
+                     Foreground="{DynamicResource WayraMutedInkBrush}" />
+        </Button>
+      </Grid>
+
+      <TextBlock Text="{Binding ErrorMessage}"
+                 IsVisible="{Binding HasError}"
+                 Foreground="{DynamicResource WayraDangerBrush}"
+                 FontSize="12"
+                 TextWrapping="Wrap"
+                 HorizontalAlignment="Center"
+                 TextAlignment="Center" />
+
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+        <Button Grid.Column="0"
+                Classes="outline"
+                Content="Cancel"
+                HorizontalAlignment="Stretch"
+                Command="{Binding CancelCommand}" />
+        <Button Grid.Column="1"
+                Classes="primary"
+                Content="Save"
+                HorizontalAlignment="Stretch"
+                Command="{Binding SaveCommand}" />
+      </Grid>
+    </StackPanel>
+  </Border>
+</UserControl>

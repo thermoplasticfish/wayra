@@ -1,0 +1,178 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Wayra.Domain.Contracts;
+using Xunit;
+
+namespace Wayra.API.Tests;
+
+public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly WebApplicationFactory<Program> _factory;
+
+    public WayraApiIntegrationTests(WebApplicationFactory<Program> factory)
+    {
+        _factory = factory;
+    }
+
+    [Fact]
+    public async Task AuthFlow_SupportsRegisterLoginRefreshRotation_AndLogoutRevocation()
+    {
+        using var client = _factory.CreateClient();
+        var email = $"user-{Guid.NewGuid():N}@wayra.test";
+        const string password = "StrongPassword123!";
+
+        var regResponse = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, password));
+        Assert.Equal(HttpStatusCode.Created, regResponse.StatusCode);
+        var regSession = await regResponse.Content.ReadFromJsonAsync<AuthSessionResponse>();
+        Assert.NotNull(regSession);
+
+        var loginResponse = await client.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, password));
+        Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
+        var loginSession = await loginResponse.Content.ReadFromJsonAsync<AuthSessionResponse>();
+        Assert.NotNull(loginSession);
+
+        // Refresh rotates single-use refresh token.
+        var refreshResponse = await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(loginSession.RefreshToken));
+        Assert.Equal(HttpStatusCode.OK, refreshResponse.StatusCode);
+        var rotated = await refreshResponse.Content.ReadFromJsonAsync<AuthSessionResponse>();
+        Assert.NotNull(rotated);
+        Assert.NotEqual(loginSession.RefreshToken, rotated.RefreshToken);
+
+        // Reusing old refresh token must fail with 401.
+        var replayRefresh = await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(loginSession.RefreshToken));
+        Assert.Equal(HttpStatusCode.Unauthorized, replayRefresh.StatusCode);
+
+        // Logout revokes remaining refresh sessions.
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", rotated.AccessToken);
+        var logoutResponse = await client.PostAsync("/api/v1/auth/logout", content: null);
+        Assert.Equal(HttpStatusCode.OK, logoutResponse.StatusCode);
+
+        var afterLogoutRefresh = await client.PostAsJsonAsync("/api/v1/auth/refresh", new RefreshRequest(rotated.RefreshToken));
+        Assert.Equal(HttpStatusCode.Unauthorized, afterLogoutRefresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task ScreenEndpoints_AndTwoAccountIsolation_ProtectOwnerTripsAndEvents()
+    {
+        using var clientA = _factory.CreateClient();
+        using var clientB = _factory.CreateClient();
+
+        var sessionA = await RegisterAndAuthenticateAsync(clientA);
+        var sessionB = await RegisterAndAuthenticateAsync(clientB);
+        Assert.NotEqual(sessionA.User.Id, sessionB.User.Id);
+
+        // User A creates a trip and an event.
+        var createTripRes = await clientA.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Lisbon",
+            new DateOnly(2026, 9, 10),
+            new DateOnly(2026, 9, 14),
+            "Tram 28 and pasteis"));
+        Assert.Equal(HttpStatusCode.Created, createTripRes.StatusCode);
+        var trip = await createTripRes.Content.ReadFromJsonAsync<TripDetailDto>();
+        Assert.NotNull(trip);
+
+        var createEventRes = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 9, 12),
+            540,
+            660,
+            "Alfama Walk",
+            "Lisbon",
+            "Morning stroll"));
+        Assert.Equal(HttpStatusCode.Created, createEventRes.StatusCode);
+
+        // Verify screen BFF endpoints for User A.
+        var shellA = await clientA.GetFromJsonAsync<AppShellScreenDto>("/api/v1/screens/shell");
+        Assert.NotNull(shellA);
+        Assert.Equal(1, shellA.TripCount);
+
+        var tripsA = await clientA.GetFromJsonAsync<TripsScreenDto>("/api/v1/screens/trips");
+        Assert.NotNull(tripsA);
+        Assert.Single(tripsA.Trips);
+        Assert.Equal(1, tripsA.Trips[0].EventCount);
+
+        var workspaceA = await clientA.GetFromJsonAsync<TripWorkspaceScreenDto>($"/api/v1/screens/trips/{trip.Id}/workspace");
+        Assert.NotNull(workspaceA);
+        Assert.Single(workspaceA.Events);
+
+        var itineraryA = await clientA.GetFromJsonAsync<ItineraryOverviewScreenDto>("/api/v1/screens/itinerary");
+        Assert.NotNull(itineraryA);
+        Assert.Equal("Lisbon", itineraryA.FeaturedTrip?.Destination);
+
+        var budgetA = await clientA.GetFromJsonAsync<BudgetOverviewScreenDto>("/api/v1/screens/budget");
+        Assert.NotNull(budgetA);
+        Assert.Equal(1, budgetA.PlannedTripCount);
+
+        // User B must never see or mutate User A's trip or events (returns 404).
+        var tripsB = await clientB.GetFromJsonAsync<TripsScreenDto>("/api/v1/screens/trips");
+        Assert.NotNull(tripsB);
+        Assert.Empty(tripsB.Trips);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await clientB.GetAsync($"/api/v1/screens/trips/{trip.Id}/workspace")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientB.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(
+            "Hijacked",
+            new DateOnly(2026, 9, 10),
+            new DateOnly(2026, 9, 14),
+            ""))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientB.DeleteAsync($"/api/v1/trips/{trip.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await clientB.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 9, 11),
+            600,
+            660,
+            "Blocked",
+            "",
+            ""))).StatusCode);
+    }
+
+    [Fact]
+    public async Task UpdateTrip_RejectsShrinkingDatesWhenEventFallsOutside_WithoutDeletingEvent()
+    {
+        using var client = _factory.CreateClient();
+        await RegisterAndAuthenticateAsync(client);
+
+        var createTripRes = await client.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Kyoto",
+            new DateOnly(2026, 10, 1),
+            new DateOnly(2026, 10, 5),
+            "Autumn foliage"));
+        var trip = await createTripRes.Content.ReadFromJsonAsync<TripDetailDto>();
+        Assert.NotNull(trip);
+
+        var evRes = await client.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
+            new DateOnly(2026, 10, 5),
+            600,
+            720,
+            "Arashiyama",
+            "Kyoto",
+            ""));
+        Assert.Equal(HttpStatusCode.Created, evRes.StatusCode);
+
+        var shrinkRes = await client.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(
+            "Kyoto",
+            new DateOnly(2026, 10, 1),
+            new DateOnly(2026, 10, 3),
+            "Autumn foliage"));
+        Assert.Equal(HttpStatusCode.Conflict, shrinkRes.StatusCode);
+
+        var err = await shrinkRes.Content.ReadFromJsonAsync<ApiErrorResponse>();
+        Assert.Equal("events_out_of_range", err?.Code);
+
+        // Event must remain intact.
+        var workspace = await client.GetFromJsonAsync<TripWorkspaceScreenDto>($"/api/v1/screens/trips/{trip.Id}/workspace");
+        Assert.NotNull(workspace);
+        Assert.Single(workspace.Events);
+        Assert.Equal(new DateOnly(2026, 10, 5), workspace.Events[0].EventDate);
+    }
+
+    private static async Task<AuthSessionResponse> RegisterAndAuthenticateAsync(HttpClient client)
+    {
+        var email = $"traveler-{Guid.NewGuid():N}@wayra.test";
+        var res = await client.PostAsJsonAsync("/api/v1/auth/register", new RegisterRequest(email, "Password123!"));
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var session = await res.Content.ReadFromJsonAsync<AuthSessionResponse>();
+        Assert.NotNull(session);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", session.AccessToken);
+        return session;
+    }
+}

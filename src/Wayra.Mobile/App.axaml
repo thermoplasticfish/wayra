@@ -1,0 +1,68 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Wayra.Mobile.ViewModels"
+             xmlns:views="clr-namespace:Wayra.Mobile.Views"
+             x:Class="Wayra.Mobile.App"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Wayra.Mobile/Styles/WayraTheme.axaml" />
+        <ResourceInclude Source="avares://Wayra.Mobile/Styles/WayraIcons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#5B8073" RegionColor="#F6F4F0" />
+        <ColorPaletteResources x:Key="Dark" Accent="#9AC2B3" RegionColor="#1B1E22" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Wayra.Mobile/Styles/WayraControls.axaml" />
+  </Application.Styles>
+
+  <Application.DataTemplates>
+    <DataTemplate DataType="vm:LoginViewModel">
+      <views:LoginView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AppShellViewModel">
+      <views:AppShellView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:TripsViewModel">
+      <views:TripsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AddTripViewModel">
+      <views:AddTripView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:TripWorkspaceViewModel">
+      <views:TripWorkspaceView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:EventDetailViewModel">
+      <views:EventDetailView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:EventEditorViewModel">
+      <views:EventEditorView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:TimePickerModalViewModel">
+      <views:TimePickerModalView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:ItineraryOverviewViewModel">
+      <views:ItineraryOverviewView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:BudgetOverviewViewModel">
+      <views:BudgetOverviewView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:NotificationsViewModel">
+      <views:NotificationsView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:AccountViewModel">
+      <views:AccountView />
+    </DataTemplate>
+    <DataTemplate DataType="vm:CalendarSheetViewModel">
+      <views:CalendarSheetView />
+    </DataTemplate>
+  </Application.DataTemplates>
+</Application>

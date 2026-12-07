@@ -1,0 +1,45 @@
+# .NET / Visual Studio / Rider
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# JetBrains Rider & VS Code
+.idea/
+.run/
+.vscode/
+*.iml
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Secrets and local overrides
+.env
+.env.*
+appsettings.*.local.json
+appsettings.Development.local.json
+*.pfx
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+
+# Caches & logs
+.nuget/
+.local/
+Library/
+*.log
+
+# Local notes, planning & agent instructions
+AGENTS.md
+Planned Feature Set.rtf
+docs/
