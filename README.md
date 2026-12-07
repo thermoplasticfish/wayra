@@ -34,7 +34,4 @@ dotnet build src/Wayra.Mobile.Android/Wayra.Mobile.Android.csproj -f net11.0-and
 
 ## Documentation
 
-- [Wayra Mobile Architecture & Design](docs/wayra-mobile-design.md)
-- [Trip Workspace Behavior Reference](docs/trip-workspace.md)
-- [Supabase Migration Notes](docs/supabase-migration.md)
-- [Repository Rules](AGENTS.md)
+To be added
