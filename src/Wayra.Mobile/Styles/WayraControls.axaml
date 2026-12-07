@@ -75,6 +75,10 @@
   <Style Selector="Path.icon-amber">
     <Setter Property="Stroke" Value="{DynamicResource WayraAmberBrush}" />
   </Style>
+  <Style Selector="Path.icon-disabled">
+    <Setter Property="Stroke" Value="{DynamicResource WayraDisabledInkBrush}" />
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
 
   <!-- Mobbin-Inspired Surfaces & Badges -->
   <Style Selector="Border.card">
@@ -383,6 +387,26 @@
   </Style>
   <Style Selector="Button.circle-icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+  </Style>
+
+  <Style Selector="Button.day-arrow">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.day-arrow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBrush}" />
+  </Style>
+  <Style Selector="Button.day-arrow:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WayraSandBorderBrush}" />
+  </Style>
+  <Style Selector="Button.day-arrow:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
   </Style>
 
   <Style Selector="Button.pill-accent">

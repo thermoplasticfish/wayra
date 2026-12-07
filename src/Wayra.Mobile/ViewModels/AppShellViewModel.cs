@@ -399,7 +399,7 @@ public sealed partial class AppShellViewModel : ViewModelBase
             HeaderTitle = top switch
             {
                 AddTripViewModel => "New trip",
-                TripWorkspaceViewModel ws => string.IsNullOrWhiteSpace(ws.DestinationTitle) ? "Trip workspace" : ws.DestinationTitle,
+                TripWorkspaceViewModel ws => string.IsNullOrWhiteSpace(ws.TripTitle) ? "Trip workspace" : ws.TripTitle,
                 EventDetailViewModel => "Event details",
                 EventEditorViewModel ev => ev.ScreenTitle,
                 _ => "Wayra"

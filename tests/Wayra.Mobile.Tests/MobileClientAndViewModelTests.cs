@@ -99,7 +99,7 @@ public sealed class MobileClientAndViewModelTests
 
         // Ambiguous timeout on a write must throw without automatic replay.
         await Assert.ThrowsAsync<WayraApiException>(() => api.CreateTripAsync(
-            new CreateTripRequest("Rome", new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 3), "")));
+            new CreateTripRequest("Italian Holiday", "Rome", new DateOnly(2026, 5, 1), new DateOnly(2026, 5, 3), "")));
         Assert.Equal(1, createTripAttempts);
 
         // 401 on read + failed refresh must force sign-out and return MainViewModel to LoginViewModel.
@@ -135,7 +135,7 @@ public sealed class MobileClientAndViewModelTests
             if (req.RequestUri.AbsolutePath == $"/api/v1/screens/trips/{tripId}/workspace")
             {
                 return JsonResponse(HttpStatusCode.OK, new TripWorkspaceScreenDto(
-                    new TripDetailDto(tripId, "Kyoto", day1, day3, 2, ""),
+                    new TripDetailDto(tripId, "Family vacation", "Kyoto", day1, day3, 2, ""),
                     [dinnerEvent, morningEvent],
                     []));
             }
@@ -153,21 +153,47 @@ public sealed class MobileClientAndViewModelTests
 
         await ws.LoadCommand.ExecuteAsync(null);
 
+        Assert.Equal("Family vacation", ws.TripTitle);
         Assert.Equal(3, ws.DayOptions.Count);
         Assert.NotNull(ws.SelectedDay);
         Assert.Equal(1, ws.SelectedDay!.DayNumber);
+        Assert.Equal("1", ws.DayNumberText);
+        Assert.False(ws.CanGoPreviousDay);
+        Assert.True(ws.CanGoNextDay);
+        Assert.Equal("Day 1, Monday", ws.SelectedDayHeading);
+        Assert.Equal("Aug 10, 2026", ws.SelectedDayDateSubheading);
         Assert.Equal(day1, ws.SelectedDay.Date);
         Assert.True(ws.ShowEmptyDayState);
         Assert.Empty(ws.SelectedDayEvents);
 
-        // Switching to Day 2 shows events ordered by StartMinute with AM/PM labels.
-        ws.SelectedDay = ws.DayOptions[1];
+        // Pressing right arrow (NextDayCommand) increments to Day 2 and enables both arrows.
+        ws.NextDayCommand.Execute(null);
+        Assert.Equal(2, ws.SelectedDay!.DayNumber);
+        Assert.Equal("2", ws.DayNumberText);
+        Assert.True(ws.CanGoPreviousDay);
+        Assert.True(ws.CanGoNextDay);
+        Assert.Equal("Day 2, Tuesday", ws.SelectedDayHeading);
+        Assert.Equal("Aug 11, 2026", ws.SelectedDayDateSubheading);
         Assert.False(ws.ShowEmptyDayState);
         Assert.Equal(2, ws.SelectedDayEvents.Count);
         Assert.Equal("Temple Walk", ws.SelectedDayEvents[0].Title);
         Assert.Equal("9:00 AM – 10:30 AM", ws.SelectedDayEvents[0].TimeRangeLabel);
         Assert.Equal("Dinner", ws.SelectedDayEvents[1].Title);
         Assert.Equal("6:30 PM – 8:00 PM", ws.SelectedDayEvents[1].TimeRangeLabel);
+
+        // Typing "3" into DayNumberText jumps to Day 3 and disables the right arrow.
+        ws.DayNumberText = "3";
+        Assert.Equal(3, ws.SelectedDay!.DayNumber);
+        Assert.True(ws.CanGoPreviousDay);
+        Assert.False(ws.CanGoNextDay);
+        Assert.Equal("Day 3, Wednesday", ws.SelectedDayHeading);
+
+        // Out-of-range typed day clamps cleanly on CommitDayNumberInput, and PreviousDayCommand steps back to Day 2.
+        ws.DayNumberText = "99";
+        ws.CommitDayNumberInput();
+        Assert.Equal("3", ws.DayNumberText);
+        ws.PreviousDayCommand.Execute(null);
+        Assert.Equal(2, ws.SelectedDay!.DayNumber);
 
         // Tapping an event pushes EventDetailViewModel onto AppShellViewModel.
         ws.SelectedDayEvents[0].OpenCommand.Execute(ws.SelectedDayEvents[0].Model);
@@ -242,7 +268,7 @@ public sealed class MobileClientAndViewModelTests
         var user = new UserProfileDto(Guid.NewGuid(), "alex@wayra.test");
         var tripId = Guid.NewGuid();
         var eventId = Guid.NewGuid();
-        var trip = new TripDetailDto(tripId, "Kyoto", new DateOnly(2026, 8, 10), new DateOnly(2026, 8, 12), 2, "");
+        var trip = new TripDetailDto(tripId, "Family vacation", "Kyoto", new DateOnly(2026, 8, 10), new DateOnly(2026, 8, 12), 2, "");
         var initialEvent = new TripEventDto(eventId, tripId, new DateOnly(2026, 8, 10), 540, 600, "Coffee", "", "Quick espresso");
         var updatedEvent = new TripEventDto(eventId, tripId, new DateOnly(2026, 8, 10), 600, 690, "Brunch", "Nishiki Market", "Reserve table");
 
@@ -338,8 +364,8 @@ public sealed class MobileClientAndViewModelTests
                 return JsonResponse(HttpStatusCode.OK, new TripsScreenDto(
                     "Welcome back",
                     [
-                        new TripCardDto(kyotoId, "Kyoto", new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 14), 4, 2, "", "Planning"),
-                        new TripCardDto(osloId, "Oslo", new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 21), 1, 0, "", "Planning")
+                        new TripCardDto(kyotoId, "Autumn in Japan", "Kyoto", new DateOnly(2026, 12, 10), new DateOnly(2026, 12, 14), 4, 2, "", "Planning"),
+                        new TripCardDto(osloId, "Winter Weekend", "Oslo", new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 21), 1, 0, "", "Planning")
                     ]));
             }
 
@@ -415,7 +441,8 @@ public sealed class MobileClientAndViewModelTests
                     JsonOptions);
                 return JsonResponse(HttpStatusCode.Created, new TripDetailDto(
                     tripId,
-                    capturedTripReq!.Destination,
+                    capturedTripReq!.Name,
+                    capturedTripReq.Destination,
                     capturedTripReq.StartDate,
                     capturedTripReq.EndDate,
                     4,
@@ -449,6 +476,7 @@ public sealed class MobileClientAndViewModelTests
                     [
                         new TripBudgetSummaryDto(
                             tripId,
+                            "Family vacation",
                             "Kyoto",
                             new DateOnly(2026, 10, 1),
                             new DateOnly(2026, 10, 5),
@@ -471,6 +499,7 @@ public sealed class MobileClientAndViewModelTests
                     JsonOptions);
                 return JsonResponse(HttpStatusCode.OK, new TripDetailDto(
                     tripId,
+                    "Family vacation",
                     "Kyoto",
                     new DateOnly(2026, 10, 1),
                     new DateOnly(2026, 10, 5),
@@ -487,7 +516,7 @@ public sealed class MobileClientAndViewModelTests
         var api = new WayraApiClient(http, auth);
         await auth.LoginAsync("alex@wayra.test", "Password123");
 
-        // 1. AddTripViewModel sends user-specified budget.
+        // 1. AddTripViewModel requires Name and sends user-specified budget.
         Guid? createdId = null;
         var addTripVm = new AddTripViewModel(api, id => createdId = id)
         {
@@ -495,12 +524,18 @@ public sealed class MobileClientAndViewModelTests
             BudgetText = "$1,000"
         };
         await addTripVm.SaveCommand.ExecuteAsync(null);
+        Assert.True(addTripVm.HasError);
+        Assert.Null(createdId);
+
+        addTripVm.Name = "Family vacation";
+        await addTripVm.SaveCommand.ExecuteAsync(null);
         Assert.Equal(tripId, createdId);
         Assert.NotNull(capturedTripReq);
-        Assert.Equal(1000m, capturedTripReq!.Budget);
+        Assert.Equal("Family vacation", capturedTripReq!.Name);
+        Assert.Equal(1000m, capturedTripReq.Budget);
 
         // 2. EventEditorViewModel switches between Activity and Meal and submits Cost.
-        var tripDetail = new TripDetailDto(tripId, "Kyoto", new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), 4, "", 1000m);
+        var tripDetail = new TripDetailDto(tripId, "Family vacation", "Kyoto", new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), 4, "", 1000m);
         TripEventDto? savedEvent = null;
         var editorVm = new EventEditorViewModel(api, tripDetail, new DateOnly(2026, 10, 1), 720, null, ev => savedEvent = ev)
         {
@@ -521,6 +556,7 @@ public sealed class MobileClientAndViewModelTests
         var budgetVm = new BudgetOverviewViewModel(api);
         await budgetVm.LoadCommand.ExecuteAsync(null);
 
+        Assert.Equal("Family vacation", budgetVm.SelectedTrip?.DropdownLabel);
         Assert.Equal("$1,000.00", budgetVm.TotalBudgetLabel);
         Assert.Equal("$500.00", budgetVm.TotalSpentLabel);
         Assert.Equal("$500.00 left", budgetVm.RemainingSummaryLabel);

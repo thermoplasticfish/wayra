@@ -9,8 +9,8 @@
     <Border Grid.Row="0" Padding="16,12,16,8">
       <StackPanel Spacing="10">
         <StackPanel Spacing="2">
-          <TextBlock Text="{Binding DestinationTitle}" Classes="h1" TextTrimming="CharacterEllipsis" />
-          <TextBlock Text="{Binding DateSummary}" Classes="muted" />
+          <TextBlock Text="{Binding TripTitle}" Classes="h1" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding DateSummary}" Classes="muted" TextTrimming="CharacterEllipsis" />
         </StackPanel>
 
         <Border Classes="sand-panel" Padding="4">
@@ -56,29 +56,66 @@
         </StackPanel>
       </Border>
 
-      <!-- Itinerary Tab (Single-Day Dropdown + Chronological Feed) -->
+      <!-- Itinerary Tab (Editable <1> Day Stepper + Chronological Feed) -->
       <Grid RowDefinitions="Auto,Auto,*" IsVisible="{Binding ShowItineraryContent}">
-        <!-- Day Selector + Add Event + Refresh Bar -->
+        <!-- Editable <1> Day Stepper + Add Event + Refresh Bar -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto,Auto"
+              ColumnDefinitions="Auto,*,Auto,Auto"
               ColumnSpacing="8"
               Margin="16,4,16,12">
-          <ComboBox Grid.Column="0"
-                    Classes="shad"
-                    ItemsSource="{Binding DayOptions}"
-                    SelectedItem="{Binding SelectedDay}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:TripDayOptionViewModel">
-                <TextBlock Text="{Binding DropdownLabel}"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource WayraInkBrush}"
-                           VerticalAlignment="Center" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
+          <Border Grid.Column="0"
+                  Background="{DynamicResource WayraSurfaceBrush}"
+                  BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="14"
+                  Padding="3"
+                  MinHeight="44"
+                  VerticalAlignment="Center">
+            <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="2" VerticalAlignment="Center">
+              <Button Grid.Column="0"
+                      Classes="day-arrow"
+                      Command="{Binding PreviousDayCommand}"
+                      IsEnabled="{Binding CanGoPreviousDay}"
+                      ToolTip.Tip="Previous day">
+                <Path Classes="icon icon-sm"
+                      Data="{StaticResource IconChevronLeft}"
+                      Classes.icon-disabled="{Binding !CanGoPreviousDay}" />
+              </Button>
 
-          <Button Grid.Column="1"
+              <TextBox Grid.Column="1"
+                       Text="{Binding DayNumberText}"
+                       Width="44"
+                       MinWidth="44"
+                       Height="34"
+                       MinHeight="34"
+                       MaxLength="3"
+                       Padding="4,0"
+                       CornerRadius="8"
+                       FontSize="15"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       HorizontalContentAlignment="Center"
+                       VerticalContentAlignment="Center"
+                       Background="{DynamicResource WayraSandBrush}"
+                       BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                       BorderThickness="1"
+                       Foreground="{DynamicResource WayraInkBrush}"
+                       KeyDown="OnDayNumberKeyDown"
+                       LostFocus="OnDayNumberLostFocus" />
+
+              <Button Grid.Column="2"
+                      Classes="day-arrow"
+                      Command="{Binding NextDayCommand}"
+                      IsEnabled="{Binding CanGoNextDay}"
+                      ToolTip.Tip="Next day">
+                <Path Classes="icon icon-sm"
+                      Data="{StaticResource IconChevronRight}"
+                      Classes.icon-disabled="{Binding !CanGoNextDay}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <Button Grid.Column="2"
                   Classes="pill-accent"
                   Command="{Binding AddEventCommand}">
             <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -87,7 +124,7 @@
             </StackPanel>
           </Button>
 
-          <Button Grid.Column="2"
+          <Button Grid.Column="3"
                   Classes="circle-icon"
                   Command="{Binding LoadCommand}"
                   ToolTip.Tip="Refresh itinerary">
@@ -107,14 +144,17 @@
         <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
           <Border Classes="card" Margin="16,0,16,28" Padding="18">
             <StackPanel Spacing="14">
-              <!-- Selected Day Heading -->
+              <!-- Selected Day Heading & Date Subheading -->
               <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                <TextBlock Grid.Column="0"
-                           Text="{Binding SelectedDayHeading}"
-                           Classes="h2"
-                           FontSize="17"
-                           TextWrapping="Wrap"
-                           VerticalAlignment="Center" />
+                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding SelectedDayHeading}"
+                             Classes="h2"
+                             FontSize="17"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding SelectedDayDateSubheading}"
+                             FontSize="12"
+                             Foreground="{DynamicResource WayraMutedInkBrush}" />
+                </StackPanel>
                 <Border Grid.Column="1"
                         Classes="badge-forest"
                         VerticalAlignment="Center">
@@ -232,10 +272,20 @@
               <TextBlock Text="Trip details" Classes="h2" />
 
               <StackPanel Spacing="6">
+                <TextBlock Text="Trip name" Classes="label" />
+                <TextBox Classes="shad"
+                         Text="{Binding EditName}"
+                         MaxLength="100"
+                         PlaceholderText="e.g., Family vacation"
+                         IsEnabled="{Binding !IsSavingDetails}" />
+              </StackPanel>
+
+              <StackPanel Spacing="6">
                 <TextBlock Text="Destination" Classes="label" />
                 <TextBox Classes="shad"
                          Text="{Binding EditDestination}"
                          MaxLength="100"
+                         PlaceholderText="e.g., Kyoto, Japan"
                          IsEnabled="{Binding !IsSavingDetails}" />
               </StackPanel>
 
@@ -259,33 +309,33 @@
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource WayraInkBrush}"
                                VerticalAlignment="Center" />
-                      <Path Grid.Column="2"
-                            Classes="icon icon-sm icon-muted"
-                            Data="{StaticResource IconChevronRight}"
-                            VerticalAlignment="Center" />
-                    </Grid>
-                  </Button>
-                </StackPanel>
+                    <Path Grid.Column="2"
+                          Classes="icon icon-sm icon-muted"
+                          Data="{StaticResource IconChevronRight}"
+                          VerticalAlignment="Center" />
+                  </Grid>
+                </Button>
+              </StackPanel>
 
-                <StackPanel Spacing="6">
-                  <TextBlock Text="Trip budget" Classes="label" />
-                  <TextBox Classes="shad"
-                           Text="{Binding EditBudgetText}"
-                           MaxLength="16"
-                           PlaceholderText="0.00"
-                           IsEnabled="{Binding !IsSavingDetails}">
-                    <TextBox.InnerLeftContent>
-                      <TextBlock Text="$"
-                                 Margin="12,0,2,0"
-                                 FontWeight="SemiBold"
-                                 Foreground="{DynamicResource WayraMutedInkBrush}"
-                                 VerticalAlignment="Center" />
-                    </TextBox.InnerLeftContent>
-                  </TextBox>
-                </StackPanel>
+              <StackPanel Spacing="6">
+                <TextBlock Text="Trip budget" Classes="label" />
+                <TextBox Classes="shad"
+                         Text="{Binding EditBudgetText}"
+                         MaxLength="16"
+                         PlaceholderText="0.00"
+                         IsEnabled="{Binding !IsSavingDetails}">
+                  <TextBox.InnerLeftContent>
+                    <TextBlock Text="$"
+                               Margin="12,0,2,0"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource WayraMutedInkBrush}"
+                               VerticalAlignment="Center" />
+                  </TextBox.InnerLeftContent>
+                </TextBox>
+              </StackPanel>
 
-                <StackPanel Spacing="6">
-                  <TextBlock Text="Notes" Classes="label" />
+              <StackPanel Spacing="6">
+                <TextBlock Text="Notes" Classes="label" />
                 <TextBox Classes="shad"
                          Text="{Binding EditNotes}"
                          MaxLength="1000"

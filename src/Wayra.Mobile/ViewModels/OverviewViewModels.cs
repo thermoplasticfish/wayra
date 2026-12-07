@@ -26,7 +26,7 @@ public sealed partial class ItineraryOverviewViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFeaturedTrip))]
-    private string? featuredDestination;
+    private string? featuredTripTitle;
 
     [ObservableProperty]
     private string featuredDateRange = string.Empty;
@@ -40,7 +40,7 @@ public sealed partial class ItineraryOverviewViewModel : ViewModelBase
     }
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
-    public bool HasFeaturedTrip => !string.IsNullOrWhiteSpace(FeaturedDestination);
+    public bool HasFeaturedTrip => !string.IsNullOrWhiteSpace(FeaturedTripTitle);
     public bool HasEvents => UpcomingEvents.Count > 0;
 
     [RelayCommand]
@@ -55,14 +55,14 @@ public sealed partial class ItineraryOverviewViewModel : ViewModelBase
             if (screen.FeaturedTrip is null)
             {
                 _featuredTripId = null;
-                FeaturedDestination = null;
+                FeaturedTripTitle = null;
                 FeaturedDateRange = string.Empty;
             }
             else
             {
                 _featuredTripId = screen.FeaturedTrip.Id;
-                FeaturedDestination = screen.FeaturedTrip.Destination;
-                FeaturedDateRange = $"{screen.FeaturedTrip.StartDate:MMM d} – {screen.FeaturedTrip.EndDate:MMM d, yyyy}";
+                FeaturedTripTitle = screen.FeaturedTrip.Name;
+                FeaturedDateRange = $"{screen.FeaturedTrip.Destination} · {screen.FeaturedTrip.StartDate:MMM d} – {screen.FeaturedTrip.EndDate:MMM d, yyyy}";
                 foreach (var ev in screen.Events.Take(10))
                 {
                     var time = TimeFormatHelper.FormatRangeAmPm(ev.StartMinute, ev.EndMinute);
@@ -302,11 +302,7 @@ public sealed partial class BudgetOverviewViewModel : ViewModelBase
             TripOptions.Clear();
             foreach (var trip in screen.Trips)
             {
-                var dateRange = trip.StartDate.Year == trip.EndDate.Year
-                    ? $"{trip.StartDate.ToString("MMM d", CultureInfo.InvariantCulture)} – {trip.EndDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)}"
-                    : $"{trip.StartDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)} – {trip.EndDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)}";
-                var label = $"{trip.Destination} · {dateRange}";
-                TripOptions.Add(new TripBudgetOptionViewModel(trip.TripId, label, trip));
+                TripOptions.Add(new TripBudgetOptionViewModel(trip.TripId, trip.Name, trip));
             }
 
             var targetId = _preferredTripId ?? screen.DefaultTripId;

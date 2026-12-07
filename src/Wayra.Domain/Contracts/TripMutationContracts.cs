@@ -3,6 +3,7 @@ using Wayra.Domain.Models;
 namespace Wayra.Domain.Contracts;
 
 public sealed record CreateTripRequest(
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,
@@ -10,6 +11,7 @@ public sealed record CreateTripRequest(
     decimal Budget = 0m);
 
 public sealed record UpdateTripRequest(
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,

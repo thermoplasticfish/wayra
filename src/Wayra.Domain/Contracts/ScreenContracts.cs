@@ -20,6 +20,7 @@ public sealed record TripsScreenDto(
 
 public sealed record TripCardDto(
     Guid Id,
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,
@@ -32,6 +33,7 @@ public sealed record TripCardDto(
 
 public sealed record TripDetailDto(
     Guid Id,
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,
@@ -67,6 +69,7 @@ public sealed record BudgetCategoryTotalDto(
 
 public sealed record TripBudgetSummaryDto(
     Guid TripId,
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,

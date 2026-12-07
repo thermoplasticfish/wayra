@@ -10,7 +10,16 @@
         <StackPanel Spacing="16">
           <StackPanel Spacing="4">
             <TextBlock Text="Plan a new trip" Classes="h2" />
-            <TextBlock Text="Choose your destination, travel dates, optional budget, and notes." Classes="muted" TextWrapping="Wrap" />
+            <TextBlock Text="Set a trip name, destination, travel dates, budget, and notes." Classes="muted" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <StackPanel Spacing="6">
+            <TextBlock Text="Trip name" Classes="label" />
+            <TextBox Classes="shad"
+                     Text="{Binding Name}"
+                     MaxLength="100"
+                     PlaceholderText="e.g., Family vacation"
+                     IsEnabled="{Binding CanSave}" />
           </StackPanel>
 
           <StackPanel Spacing="6">
@@ -57,7 +66,7 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="Trip budget (optional)" Classes="label" />
+            <TextBlock Text="Trip budget" Classes="label" />
             <TextBox Classes="shad"
                      Text="{Binding BudgetText}"
                      MaxLength="16"
@@ -74,7 +83,7 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="Notes (optional)" Classes="label" />
+            <TextBlock Text="Notes" Classes="label" />
             <TextBox Classes="shad"
                      Text="{Binding Notes}"
                      MaxLength="1000"

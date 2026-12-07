@@ -12,7 +12,6 @@ Wayra uses a clean three-layer core with screen-focused API contracts (BFF):
 - **`src/Wayra.Mobile.Preview`**: Phone-proportioned (`390x844`) runner for fast local development and UI testing in JetBrains Rider.
 - **`src/Wayra.Mobile.iOS`** & **`src/Wayra.Mobile.Android`**: Mobile host heads (`net11.0-ios`, `net11.0-android`) grouped in `Wayra.Mobile.Devices.sln`.
 - **`tests/`**: Unit and integration tests for `Wayra.Domain`, `Wayra.API`, and `Wayra.Mobile`.
-- **`Old Code/`**: Legacy Flutter/Dart reference implementation preserved during migration.
 
 ## Getting Started in JetBrains Rider
 

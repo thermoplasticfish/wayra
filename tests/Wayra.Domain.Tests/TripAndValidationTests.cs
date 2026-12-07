@@ -13,6 +13,7 @@ public sealed class TripAndValidationTests
         {
             Id = Guid.NewGuid(),
             OwnerId = Guid.NewGuid(),
+            Name = "Nordic Day Out",
             Destination = "Oslo",
             StartDate = new DateOnly(2026, 3, 28),
             EndDate = new DateOnly(2026, 3, 28)
@@ -45,19 +46,24 @@ public sealed class TripAndValidationTests
     }
 
     [Fact]
-    public void ValidateTrip_RejectsEndDateBeforeStartDate_AndBlankDestination()
+    public void ValidateTrip_RejectsBlankName_BlankDestination_AndEndDateBeforeStartDate()
     {
-        var blank = WayraValidation.ValidateTrip("   ", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), "");
-        Assert.False(blank.IsValid);
-        Assert.Equal("invalid_destination", blank.ErrorCode);
+        var blankName = WayraValidation.ValidateTrip("   ", "Tokyo", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), "");
+        Assert.False(blankName.IsValid);
+        Assert.Equal("invalid_name", blankName.ErrorCode);
 
-        var reversed = WayraValidation.ValidateTrip("Tokyo", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 3), "");
+        var blankDest = WayraValidation.ValidateTrip("Family vacation", "   ", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), "");
+        Assert.False(blankDest.IsValid);
+        Assert.Equal("invalid_destination", blankDest.ErrorCode);
+
+        var reversed = WayraValidation.ValidateTrip("Family vacation", "Tokyo", new DateOnly(2026, 6, 5), new DateOnly(2026, 6, 3), "");
         Assert.False(reversed.IsValid);
         Assert.Equal("invalid_dates", reversed.ErrorCode);
 
-        var ok = WayraValidation.ValidateTrip(" Tokyo ", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), " Notes ");
+        var ok = WayraValidation.ValidateTrip(" Family vacation ", " Tokyo ", new DateOnly(2026, 6, 1), new DateOnly(2026, 6, 3), " Notes ");
         Assert.True(ok.IsValid);
-        Assert.Equal("Tokyo", ok.Value!.Destination);
+        Assert.Equal("Family vacation", ok.Value!.Name);
+        Assert.Equal("Tokyo", ok.Value.Destination);
         Assert.Equal("Notes", ok.Value.Notes);
     }
 
@@ -122,11 +128,11 @@ public sealed class TripAndValidationTests
         var tripStart = new DateOnly(2026, 7, 2);
         var tripEnd = new DateOnly(2026, 7, 10);
 
-        var negativeBudget = WayraValidation.ValidateTrip("Kyoto", tripStart, tripEnd, "", -1m);
+        var negativeBudget = WayraValidation.ValidateTrip("Autumn Trip", "Kyoto", tripStart, tripEnd, "", -1m);
         Assert.False(negativeBudget.IsValid);
         Assert.Equal("negative_amount", negativeBudget.ErrorCode);
 
-        var validBudget = WayraValidation.ValidateTrip("Kyoto", tripStart, tripEnd, "", 2400.50m);
+        var validBudget = WayraValidation.ValidateTrip("Autumn Trip", "Kyoto", tripStart, tripEnd, "", 2400.50m);
         Assert.True(validBudget.IsValid);
         Assert.Equal(2400.50m, validBudget.Value!.Budget);
 

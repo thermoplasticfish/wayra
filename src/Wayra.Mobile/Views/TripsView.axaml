@@ -145,14 +145,15 @@
                           Command="{Binding #TripsRoot.((vm:TripsViewModel)DataContext).OpenTripCommand}"
                           CommandParameter="{Binding}">
                     <StackPanel Spacing="4">
-                      <TextBlock Text="{Binding Destination}"
+                      <TextBlock Text="{Binding Name}"
                                  FontSize="15"
                                  FontWeight="SemiBold"
                                  Foreground="{DynamicResource WayraInkBrush}"
                                  TextTrimming="CharacterEllipsis" />
-                      <TextBlock Text="{Binding DateRangeLabel}"
+                      <TextBlock Text="{Binding SubtitleLabel}"
                                  FontSize="12"
-                                 Foreground="{DynamicResource WayraMutedInkBrush}" />
+                                 Foreground="{DynamicResource WayraMutedInkBrush}"
+                                 TextTrimming="CharacterEllipsis" />
                       <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
                         <Border Classes="badge-forest" CornerRadius="6" Padding="7,2">
                           <TextBlock Text="{Binding StatusBadge}"

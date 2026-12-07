@@ -7,6 +7,7 @@ public sealed record Trip
 {
     public required Guid Id { get; init; }
     public required Guid OwnerId { get; init; }
+    public required string Name { get; init; }
     public required string Destination { get; init; }
     public required DateOnly StartDate { get; init; }
     public required DateOnly EndDate { get; init; }

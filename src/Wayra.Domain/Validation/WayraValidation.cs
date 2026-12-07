@@ -16,6 +16,7 @@ public sealed record ValidationResult<T>(bool IsValid, T? Value, string? ErrorCo
 public sealed record ValidatedCredentials(string Email, string Password);
 
 public sealed record ValidatedTripInput(
+    string Name,
     string Destination,
     DateOnly StartDate,
     DateOnly EndDate,
@@ -40,6 +41,7 @@ public static partial class WayraValidation
     public const int MaxEmailLength = 254;
     public const int MinPasswordLength = 8;
     public const int MaxPasswordLength = 128;
+    public const int MaxTripNameLength = 100;
     public const int MaxDestinationLength = 100;
     public const int MaxEventTitleLength = 100;
     public const int MaxLocationLength = 200;
@@ -124,12 +126,21 @@ public static partial class WayraValidation
         => ValidateMoneyAmount(budget, "Budget");
 
     public static ValidationResult<ValidatedTripInput> ValidateTrip(
+        string? name,
         string? destination,
         DateOnly startDate,
         DateOnly endDate,
         string? notes,
         decimal budget = 0m)
     {
+        var trimmedName = (name ?? string.Empty).Trim();
+        if (trimmedName.Length is 0 or > MaxTripNameLength)
+        {
+            return ValidationResult<ValidatedTripInput>.Failure(
+                "invalid_name",
+                $"Trip name must be 1–{MaxTripNameLength} characters.");
+        }
+
         var trimmedDestination = (destination ?? string.Empty).Trim();
         if (trimmedDestination.Length is 0 or > MaxDestinationLength)
         {
@@ -162,7 +173,7 @@ public static partial class WayraValidation
         }
 
         return ValidationResult<ValidatedTripInput>.Success(
-            new ValidatedTripInput(trimmedDestination, startDate, endDate, trimmedNotes, budgetValidation.Value));
+            new ValidatedTripInput(trimmedName, trimmedDestination, startDate, endDate, trimmedNotes, budgetValidation.Value));
     }
 
     public static ValidationResult<ValidatedTripEventInput> ValidateTripEvent(

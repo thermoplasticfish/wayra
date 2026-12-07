@@ -15,6 +15,9 @@ public sealed partial class AddTripViewModel : ViewModelBase
     private readonly Action? _closeCalendar;
 
     [ObservableProperty]
+    private string name = string.Empty;
+
+    [ObservableProperty]
     private string destination = string.Empty;
 
     [ObservableProperty]
@@ -135,7 +138,7 @@ public sealed partial class AddTripViewModel : ViewModelBase
 
         var start = DateOnly.FromDateTime(StartDate.Value.Date);
         var end = DateOnly.FromDateTime(EndDate.Value.Date);
-        var validation = WayraValidation.ValidateTrip(Destination, start, end, Notes, budgetValidation.Value);
+        var validation = WayraValidation.ValidateTrip(Name, Destination, start, end, Notes, budgetValidation.Value);
         if (!validation.IsValid)
         {
             ErrorMessage = validation.ErrorMessage;
@@ -147,7 +150,7 @@ public sealed partial class AddTripViewModel : ViewModelBase
         try
         {
             var v = validation.Value!;
-            var created = await _api.CreateTripAsync(new CreateTripRequest(v.Destination, v.StartDate, v.EndDate, v.Notes, v.Budget));
+            var created = await _api.CreateTripAsync(new CreateTripRequest(v.Name, v.Destination, v.StartDate, v.EndDate, v.Notes, v.Budget));
             _onCreated(created.Id);
         }
         catch (WayraApiException ex)

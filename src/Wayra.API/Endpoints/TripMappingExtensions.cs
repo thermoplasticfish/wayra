@@ -27,6 +27,7 @@ internal static class TripMappingExtensions
 
         return new TripCardDto(
             trip.Id,
+            trip.Name,
             trip.Destination,
             trip.StartDate,
             trip.EndDate,
@@ -40,6 +41,7 @@ internal static class TripMappingExtensions
 
     public static TripDetailDto ToDetailDto(this Trip trip) => new(
         trip.Id,
+        trip.Name,
         trip.Destination,
         trip.StartDate,
         trip.EndDate,
@@ -76,6 +78,7 @@ internal static class TripMappingExtensions
 
         return new TripBudgetSummaryDto(
             trip.Id,
+            trip.Name,
             trip.Destination,
             trip.StartDate,
             trip.EndDate,

@@ -153,7 +153,7 @@
             <TextBox Classes="shad"
                      Text="{Binding CostText}"
                      MaxLength="16"
-                     PlaceholderText="0.00 (optional)"
+                     PlaceholderText="0.00"
                      IsEnabled="{Binding !IsBusy}">
               <TextBox.InnerLeftContent>
                 <TextBlock Text="$"
@@ -166,7 +166,7 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="Location (optional)" Classes="label" />
+            <TextBlock Text="Location" Classes="label" />
             <TextBox Classes="shad"
                      Text="{Binding Location}"
                      MaxLength="200"
@@ -175,7 +175,7 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="Notes (optional)" Classes="label" />
+            <TextBlock Text="Notes" Classes="label" />
             <TextBox Classes="shad"
                      Text="{Binding Notes}"
                      MaxLength="1000"

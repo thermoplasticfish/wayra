@@ -22,8 +22,10 @@ public sealed partial class TripCardItemViewModel : ViewModelBase
     }
 
     public Guid Id => Model.Id;
+    public string Name => Model.Name;
     public string Destination => Model.Destination;
     public string DateRangeLabel => $"{Model.StartDate:MMM d} – {Model.EndDate:MMM d, yyyy}";
+    public string SubtitleLabel => $"{Model.Destination} · {DateRangeLabel}";
     public string NightsLabel => Model.Nights switch
     {
         0 => "Day trip",

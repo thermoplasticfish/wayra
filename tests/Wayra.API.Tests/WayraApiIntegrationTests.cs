@@ -66,6 +66,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
 
         // User A creates a trip and an event.
         var createTripRes = await clientA.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Portugal Escape",
             "Lisbon",
             new DateOnly(2026, 9, 10),
             new DateOnly(2026, 9, 14),
@@ -73,6 +74,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
         Assert.Equal(HttpStatusCode.Created, createTripRes.StatusCode);
         var trip = await createTripRes.Content.ReadFromJsonAsync<TripDetailDto>();
         Assert.NotNull(trip);
+        Assert.Equal("Portugal Escape", trip.Name);
 
         var createEventRes = await clientA.PostAsJsonAsync($"/api/v1/trips/{trip.Id}/events", new UpsertTripEventRequest(
             new DateOnly(2026, 9, 12),
@@ -99,6 +101,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
 
         var itineraryA = await clientA.GetFromJsonAsync<ItineraryOverviewScreenDto>("/api/v1/screens/itinerary");
         Assert.NotNull(itineraryA);
+        Assert.Equal("Portugal Escape", itineraryA.FeaturedTrip?.Name);
         Assert.Equal("Lisbon", itineraryA.FeaturedTrip?.Destination);
 
         var budgetA = await clientA.GetFromJsonAsync<BudgetOverviewScreenDto>("/api/v1/screens/budget");
@@ -112,6 +115,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
 
         Assert.Equal(HttpStatusCode.NotFound, (await clientB.GetAsync($"/api/v1/screens/trips/{trip.Id}/workspace")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await clientB.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(
+            "Hijacked Name",
             "Hijacked",
             new DateOnly(2026, 9, 10),
             new DateOnly(2026, 9, 14),
@@ -133,6 +137,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
         await RegisterAndAuthenticateAsync(client);
 
         var createTripRes = await client.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Autumn Foliage",
             "Kyoto",
             new DateOnly(2026, 10, 1),
             new DateOnly(2026, 10, 5),
@@ -150,6 +155,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
         Assert.Equal(HttpStatusCode.Created, evRes.StatusCode);
 
         var shrinkRes = await client.PutAsJsonAsync($"/api/v1/trips/{trip.Id}", new UpdateTripRequest(
+            "Autumn Foliage",
             "Kyoto",
             new DateOnly(2026, 10, 1),
             new DateOnly(2026, 10, 3),
@@ -177,6 +183,7 @@ public sealed class WayraApiIntegrationTests : IClassFixture<WebApplicationFacto
 
         // Create trip with initial budget of $1,500.
         var createRes = await clientA.PostAsJsonAsync("/api/v1/trips", new CreateTripRequest(
+            "Family vacation",
             "Tokyo",
             new DateOnly(2026, 11, 1),
             new DateOnly(2026, 11, 5),

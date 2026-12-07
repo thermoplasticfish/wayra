@@ -29,6 +29,7 @@ public static class TripEndpoints
         CancellationToken cancellationToken)
     {
         var validation = WayraValidation.ValidateTrip(
+            request.Name,
             request.Destination,
             request.StartDate,
             request.EndDate,
@@ -45,6 +46,7 @@ public static class TripEndpoints
         {
             Id = Guid.NewGuid(),
             OwnerId = userId,
+            Name = v.Name,
             Destination = v.Destination,
             StartDate = v.StartDate,
             EndDate = v.EndDate,
@@ -63,6 +65,7 @@ public static class TripEndpoints
         CancellationToken cancellationToken)
     {
         var validation = WayraValidation.ValidateTrip(
+            request.Name,
             request.Destination,
             request.StartDate,
             request.EndDate,
@@ -91,6 +94,7 @@ public static class TripEndpoints
 
         var updated = await trips.UpdateOwnedAsync(existing with
         {
+            Name = v.Name,
             Destination = v.Destination,
             StartDate = v.StartDate,
             EndDate = v.EndDate,

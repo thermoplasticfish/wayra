@@ -115,7 +115,4 @@ Global
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
-	GlobalSection(RiderSharedRunConfigurations) = postSolution
-		File = Old Code\wander-dart\app\.run\Wander.run.xml
-	EndGlobalSection
 EndGlobal

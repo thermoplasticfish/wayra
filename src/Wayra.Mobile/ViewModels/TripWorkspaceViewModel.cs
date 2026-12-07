@@ -12,8 +12,8 @@ namespace Wayra.Mobile.ViewModels;
 public sealed record TripDayOptionViewModel(
     int DayNumber,
     DateOnly Date,
-    string DropdownLabel,
     string DayHeading,
+    string DateSubheading,
     int EventCount);
 
 public sealed class DayEventFeedItemViewModel
@@ -53,6 +53,7 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
     private TripDetailDto? _trip;
     private List<TripEventDto> _allEvents = [];
     private DateOnly? _preservedSelectedDate;
+    private bool _isSyncingDayText;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsItineraryTab))]
@@ -75,17 +76,25 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
     private string? errorMessage;
 
     [ObservableProperty]
-    private string destinationTitle = string.Empty;
+    private string tripTitle = string.Empty;
 
     [ObservableProperty]
     private string dateSummary = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowEmptyDayState))]
+    [NotifyPropertyChangedFor(nameof(CanGoPreviousDay))]
+    [NotifyPropertyChangedFor(nameof(CanGoNextDay))]
     private TripDayOptionViewModel? selectedDay;
 
     [ObservableProperty]
+    private string dayNumberText = "1";
+
+    [ObservableProperty]
     private string selectedDayHeading = string.Empty;
+
+    [ObservableProperty]
+    private string selectedDayDateSubheading = string.Empty;
 
     [ObservableProperty]
     private string selectedDayEventCountLabel = "0 events";
@@ -95,6 +104,9 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
     private string outOfRangeSummary = string.Empty;
 
     // Details tab fields
+    [ObservableProperty]
+    private string editName = string.Empty;
+
     [ObservableProperty]
     private string editDestination = string.Empty;
 
@@ -155,6 +167,8 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
     public bool HasOutOfRangeEvents => OutOfRangeEvents.Count > 0;
     public bool HasDetailsError => !string.IsNullOrWhiteSpace(DetailsError);
     public bool HasDetailsSuccess => !string.IsNullOrWhiteSpace(DetailsSuccessMessage);
+    public bool CanGoPreviousDay => SelectedDay is not null && SelectedDay.DayNumber > 1;
+    public bool CanGoNextDay => SelectedDay is not null && SelectedDay.DayNumber < DayOptions.Count;
     public string SaveDetailsButtonText => IsSavingDetails ? "Saving..." : "Save changes";
 
     public string EditDateRangeText
@@ -180,7 +194,69 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
             _preservedSelectedDate = value.Date;
         }
 
+        _isSyncingDayText = true;
+        DayNumberText = (value?.DayNumber ?? 1).ToString(CultureInfo.InvariantCulture);
+        _isSyncingDayText = false;
+
+        PreviousDayCommand.NotifyCanExecuteChanged();
+        NextDayCommand.NotifyCanExecuteChanged();
         RebuildSelectedDayFeed();
+    }
+
+    partial void OnDayNumberTextChanged(string value)
+    {
+        if (_isSyncingDayText || DayOptions.Count == 0)
+        {
+            return;
+        }
+
+        var trimmed = (value ?? string.Empty).Trim();
+        if (int.TryParse(trimmed, NumberStyles.None, CultureInfo.InvariantCulture, out var dayNum) &&
+            dayNum >= 1 &&
+            dayNum <= DayOptions.Count)
+        {
+            var target = DayOptions[dayNum - 1];
+            if (!ReferenceEquals(SelectedDay, target))
+            {
+                SelectedDay = target;
+            }
+        }
+    }
+
+    public void CommitDayNumberInput()
+    {
+        if (DayOptions.Count == 0)
+        {
+            _isSyncingDayText = true;
+            DayNumberText = "1";
+            _isSyncingDayText = false;
+            return;
+        }
+
+        var trimmed = (DayNumberText ?? string.Empty).Trim();
+        if (int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed))
+        {
+            var clamped = Math.Clamp(parsed, 1, DayOptions.Count);
+            SelectedDay = DayOptions[clamped - 1];
+        }
+
+        _isSyncingDayText = true;
+        DayNumberText = (SelectedDay?.DayNumber ?? 1).ToString(CultureInfo.InvariantCulture);
+        _isSyncingDayText = false;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoPreviousDay))]
+    private void PreviousDay()
+    {
+        if (SelectedDay is null || SelectedDay.DayNumber <= 1) return;
+        SelectedDay = DayOptions[SelectedDay.DayNumber - 2];
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoNextDay))]
+    private void NextDay()
+    {
+        if (SelectedDay is null || SelectedDay.DayNumber >= DayOptions.Count) return;
+        SelectedDay = DayOptions[SelectedDay.DayNumber];
     }
 
     [RelayCommand]
@@ -298,7 +374,7 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
 
         var start = DateOnly.FromDateTime(EditStartDate.Value.Date);
         var end = DateOnly.FromDateTime(EditEndDate.Value.Date);
-        var validation = WayraValidation.ValidateTrip(EditDestination, start, end, EditNotes, budgetValidation.Value);
+        var validation = WayraValidation.ValidateTrip(EditName, EditDestination, start, end, EditNotes, budgetValidation.Value);
         if (!validation.IsValid)
         {
             DetailsError = validation.ErrorMessage;
@@ -321,12 +397,12 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
             var v = validation.Value!;
             var updated = await _api.UpdateTripAsync(
                 _trip.Id,
-                new UpdateTripRequest(v.Destination, v.StartDate, v.EndDate, v.Notes, v.Budget));
+                new UpdateTripRequest(v.Name, v.Destination, v.StartDate, v.EndDate, v.Notes, v.Budget));
 
             _trip = updated;
-            DestinationTitle = updated.Destination;
-            DateSummary = $"{updated.StartDate:MMM d} – {updated.EndDate:MMM d, yyyy} · {updated.Nights} {(updated.Nights == 1 ? "night" : "nights")}";
-            _shell.UpdateWorkspaceTitle(updated.Destination);
+            TripTitle = updated.Name;
+            DateSummary = $"{updated.Destination} · {updated.StartDate:MMM d} – {updated.EndDate:MMM d, yyyy} · {updated.Nights} {(updated.Nights == 1 ? "night" : "nights")}";
+            _shell.UpdateWorkspaceTitle(updated.Name);
             if (_preservedSelectedDate is not null &&
                 (_preservedSelectedDate.Value < updated.StartDate || _preservedSelectedDate.Value > updated.EndDate))
             {
@@ -379,9 +455,9 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
         _trip = workspace.Trip;
         _allEvents = workspace.Events.ToList();
 
-        DestinationTitle = _trip.Destination;
-        DateSummary = $"{_trip.StartDate:MMM d} – {_trip.EndDate:MMM d, yyyy} · {_trip.Nights} {(_trip.Nights == 1 ? "night" : "nights")}";
-        _shell.UpdateWorkspaceTitle(_trip.Destination);
+        TripTitle = _trip.Name;
+        DateSummary = $"{_trip.Destination} · {_trip.StartDate:MMM d} – {_trip.EndDate:MMM d, yyyy} · {_trip.Nights} {(_trip.Nights == 1 ? "night" : "nights")}";
+        _shell.UpdateWorkspaceTitle(_trip.Name);
 
         OutOfRangeEvents.Clear();
         foreach (var ev in workspace.OutOfRangeEvents)
@@ -392,6 +468,7 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
             ? $"{OutOfRangeEvents.Count} event(s) outside trip dates. Tap to resolve."
             : string.Empty;
 
+        EditName = _trip.Name;
         EditDestination = _trip.Destination;
         EditStartDate = new DateTimeOffset(_trip.StartDate.ToDateTime(TimeOnly.MinValue));
         EditEndDate = new DateTimeOffset(_trip.EndDate.ToDateTime(TimeOnly.MinValue));
@@ -416,14 +493,14 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
             var date = _trip.StartDate.AddDays(i);
             var dayNumber = i + 1;
             var eventCount = _allEvents.Count(e => e.EventDate == date);
-            var dropdownLabel = $"Day {dayNumber} · {date.ToString("ddd, MMM d", CultureInfo.InvariantCulture)}";
-            var dayHeading = $"Day {dayNumber} — {date.ToString("dddd, MMM d, yyyy", CultureInfo.InvariantCulture)}";
+            var dayHeading = $"Day {dayNumber}, {date.ToString("dddd", CultureInfo.InvariantCulture)}";
+            var dateSubheading = date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
 
             DayOptions.Add(new TripDayOptionViewModel(
                 dayNumber,
                 date,
-                dropdownLabel,
                 dayHeading,
+                dateSubheading,
                 eventCount));
         }
 
@@ -432,6 +509,10 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
             : null;
 
         SelectedDay = match ?? DayOptions.FirstOrDefault();
+        OnPropertyChanged(nameof(CanGoPreviousDay));
+        OnPropertyChanged(nameof(CanGoNextDay));
+        PreviousDayCommand.NotifyCanExecuteChanged();
+        NextDayCommand.NotifyCanExecuteChanged();
         RebuildSelectedDayFeed();
     }
 
@@ -442,6 +523,7 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
         if (SelectedDay is null)
         {
             SelectedDayHeading = string.Empty;
+            SelectedDayDateSubheading = string.Empty;
             SelectedDayEventCountLabel = "0 events";
             OnPropertyChanged(nameof(HasSelectedDayEvents));
             OnPropertyChanged(nameof(ShowEmptyDayState));
@@ -449,6 +531,7 @@ public sealed partial class TripWorkspaceViewModel : ViewModelBase
         }
 
         SelectedDayHeading = SelectedDay.DayHeading;
+        SelectedDayDateSubheading = SelectedDay.DateSubheading;
 
         var dayEvents = _allEvents
             .Where(e => e.EventDate == SelectedDay.Date)

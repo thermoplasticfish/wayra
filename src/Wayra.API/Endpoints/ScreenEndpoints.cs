@@ -48,8 +48,8 @@ public static class ScreenEndpoints
         {
             notifications.Add(new NotificationItemDto(
                 "upcoming-trip",
-                $"Upcoming: {nextTrip.Destination}",
-                $"{nextTrip.StartDate:MMM d} – {nextTrip.EndDate:MMM d, yyyy} · {nextTrip.EventCount} planned event(s).",
+                $"Upcoming: {nextTrip.Name}",
+                $"{nextTrip.Destination} · {nextTrip.StartDate:MMM d} – {nextTrip.EndDate:MMM d, yyyy} · {nextTrip.EventCount} planned event(s).",
                 nextTrip.StatusBadge));
         }
 
