@@ -13,13 +13,6 @@ Wayra uses a clean three-layer core with screen-focused API contracts (BFF):
 - **`src/Wayra.Mobile.iOS`** & **`src/Wayra.Mobile.Android`**: Mobile host heads (`net11.0-ios`, `net11.0-android`) grouped in `Wayra.Mobile.Devices.sln`.
 - **`tests/`**: Unit and integration tests for `Wayra.Domain`, `Wayra.API`, and `Wayra.Mobile`.
 
-## Getting Started in JetBrains Rider
-
-1. Open `Wayra.sln` in JetBrains Rider.
-2. Select the **`Wayra Full Stack`** compound run configuration (included in `.run/`) and press **Run**.
-   - This starts `Wayra.API` on `http://localhost:5180` and launches `Wayra.Mobile.Preview` (`390x844`).
-3. Create an account directly from the login screen to start adding trips and scheduling itinerary events.
-
 ## CLI Build & Tests
 
 ```sh
@@ -41,7 +34,4 @@ dotnet build src/Wayra.Mobile.Android/Wayra.Mobile.Android.csproj -f net11.0-and
 
 ## Documentation
 
-- [Wayra Mobile Architecture & Design](docs/wayra-mobile-design.md)
-- [Trip Workspace Behavior Reference](docs/trip-workspace.md)
-- [Supabase Migration Notes](docs/supabase-migration.md)
-- [Repository Rules](AGENTS.md)
+To be added
