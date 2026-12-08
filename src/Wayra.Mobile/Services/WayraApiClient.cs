@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -53,6 +54,83 @@ public sealed class WayraApiClient : IWayraApiClient
 
     public Task DeleteTripEventAsync(Guid tripId, Guid eventId, CancellationToken cancellationToken = default)
         => SendWriteNoContentAsync(HttpMethod.Delete, $"api/v1/trips/{tripId}/events/{eventId}", cancellationToken);
+
+    public Task<PlaceSearchResponse> SearchPlacesAsync(string query, string? near = null, CancellationToken cancellationToken = default)
+    {
+        var path = $"api/v1/maps/autocomplete?q={Uri.EscapeDataString(query)}";
+        if (!string.IsNullOrWhiteSpace(near))
+        {
+            path += $"&near={Uri.EscapeDataString(near.Trim())}";
+        }
+
+        return SendReadAsync<PlaceSearchResponse>(path, cancellationToken);
+    }
+
+    public async Task<PlaceSuggestionDto?> ResolvePlaceAsync(string placeId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await SendReadAsync<PlaceSuggestionDto>($"api/v1/maps/places/{Uri.EscapeDataString(placeId)}", cancellationToken);
+        }
+        catch (WayraApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
+    public Task<byte[]?> GetStaticMapImageAsync(double latitude, double longitude, int zoom = 15, CancellationToken cancellationToken = default)
+    {
+        var path = string.Create(
+            CultureInfo.InvariantCulture,
+            $"api/v1/maps/static?lat={latitude:F6}&lon={longitude:F6}&zoom={zoom}");
+        return SendBinaryReadAsync(path, cancellationToken);
+    }
+
+    public Task<byte[]?> GetMapTileImageAsync(int zoom, int x, int y, CancellationToken cancellationToken = default)
+        => SendBinaryReadAsync($"api/v1/maps/tiles/{zoom}/{x}/{y}", cancellationToken);
+
+    private async Task<byte[]?> SendBinaryReadAsync(string path, CancellationToken cancellationToken)
+    {
+        var ownerId = _auth.CurrentUserId
+            ?? throw new WayraApiException("Please sign in again.", HttpStatusCode.Unauthorized, "session_expired");
+
+        var token = await _auth.GetValidAccessTokenAsync(cancellationToken);
+        var response = await SendOnceAsync(HttpMethod.Get, path, token, body: null, cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            var refreshed = await _auth.TryRefreshAccessTokenAsync(ownerId, cancellationToken);
+            if (string.IsNullOrEmpty(refreshed))
+            {
+                await _auth.ForceLocalSignOutAsync();
+                throw new WayraApiException("Session expired. Please sign in again.", HttpStatusCode.Unauthorized, "session_expired");
+            }
+
+            response.Dispose();
+            response = await SendOnceAsync(HttpMethod.Get, path, refreshed, body: null, cancellationToken);
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                await _auth.ForceLocalSignOutAsync();
+                throw new WayraApiException("Session expired. Please sign in again.", HttpStatusCode.Unauthorized, "session_expired");
+            }
+        }
+
+        using (response)
+        {
+            if (response.StatusCode == HttpStatusCode.NoContent || !response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            if (_auth.CurrentUserId != ownerId)
+            {
+                throw new WayraApiException("Session changed. Please sign in again.", HttpStatusCode.Unauthorized, "session_changed");
+            }
+
+            var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+            return bytes.Length == 0 ? null : bytes;
+        }
+    }
 
     private async Task<T> SendReadAsync<T>(string path, CancellationToken cancellationToken)
     {

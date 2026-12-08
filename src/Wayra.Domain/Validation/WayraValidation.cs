@@ -31,7 +31,10 @@ public sealed record ValidatedTripEventInput(
     string Location,
     string Notes,
     ExpenseCategory Category,
-    decimal Cost);
+    decimal Cost,
+    double? LocationLatitude = null,
+    double? LocationLongitude = null,
+    string? LocationPlaceId = null);
 
 /// <summary>
 /// Framework-independent validation rules shared by client and server.
@@ -45,6 +48,7 @@ public static partial class WayraValidation
     public const int MaxDestinationLength = 100;
     public const int MaxEventTitleLength = 100;
     public const int MaxLocationLength = 200;
+    public const int MaxPlaceIdLength = 200;
     public const int MaxNotesLength = 1000;
     public const decimal MaxMoneyAmount = 1_000_000_000m;
 
@@ -186,7 +190,10 @@ public static partial class WayraValidation
         string? location,
         string? notes,
         ExpenseCategory category = ExpenseCategory.Activity,
-        decimal cost = 0m)
+        decimal cost = 0m,
+        double? locationLatitude = null,
+        double? locationLongitude = null,
+        string? locationPlaceId = null)
     {
         var trimmedTitle = (title ?? string.Empty).Trim();
         if (trimmedTitle.Length is 0 or > MaxEventTitleLength)
@@ -216,6 +223,38 @@ public static partial class WayraValidation
             return ValidationResult<ValidatedTripEventInput>.Failure(
                 "location_too_long",
                 $"Location must be {MaxLocationLength} characters or fewer.");
+        }
+
+        double? normalizedLat = locationLatitude;
+        double? normalizedLon = locationLongitude;
+        var trimmedPlaceId = string.IsNullOrWhiteSpace(locationPlaceId) ? null : locationPlaceId.Trim();
+
+        if (trimmedLocation.Length == 0)
+        {
+            normalizedLat = null;
+            normalizedLon = null;
+            trimmedPlaceId = null;
+        }
+        else
+        {
+            if (normalizedLat.HasValue != normalizedLon.HasValue ||
+                (normalizedLat.HasValue && (
+                    !double.IsFinite(normalizedLat.Value) ||
+                    !double.IsFinite(normalizedLon!.Value) ||
+                    normalizedLat.Value < -90.0 || normalizedLat.Value > 90.0 ||
+                    normalizedLon.Value < -180.0 || normalizedLon.Value > 180.0)))
+            {
+                return ValidationResult<ValidatedTripEventInput>.Failure(
+                    "invalid_coordinates",
+                    "Location coordinates must include a valid latitude (-90 to 90) and longitude (-180 to 180).");
+            }
+
+            if (trimmedPlaceId is not null && trimmedPlaceId.Length > MaxPlaceIdLength)
+            {
+                return ValidationResult<ValidatedTripEventInput>.Failure(
+                    "place_id_too_long",
+                    $"Location place ID must be {MaxPlaceIdLength} characters or fewer.");
+            }
         }
 
         var trimmedNotes = (notes ?? string.Empty).Trim();
@@ -250,6 +289,9 @@ public static partial class WayraValidation
                 trimmedLocation,
                 trimmedNotes,
                 category,
-                costValidation.Value));
+                costValidation.Value,
+                normalizedLat,
+                normalizedLon,
+                trimmedPlaceId));
     }
 }

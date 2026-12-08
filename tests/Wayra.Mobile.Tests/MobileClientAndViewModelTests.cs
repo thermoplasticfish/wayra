@@ -53,6 +53,78 @@ public sealed class MobileClientAndViewModelTests
     }
 
     [Fact]
+    public async Task LoginViewModel_RegisterMode_ValidatesPasswordConfirmation_CreatesAccount_AndPersistsSession()
+    {
+        var registeredUser = new UserProfileDto(Guid.NewGuid(), "new.traveler@wayra.test");
+        var registerCalls = 0;
+        var tempSessionDir = Path.Combine(Path.GetTempPath(), $"wayra-mobile-session-{Guid.NewGuid():N}");
+
+        try
+        {
+            var handler = new StubHttpHandler(req =>
+            {
+                if (req.RequestUri!.AbsolutePath == "/api/v1/auth/register" && req.Method == HttpMethod.Post)
+                {
+                    registerCalls++;
+                    return JsonResponse(HttpStatusCode.Created, new AuthSessionResponse(
+                        "jwt-registered",
+                        "refresh-registered",
+                        DateTimeOffset.UtcNow.AddMinutes(30),
+                        registeredUser));
+                }
+
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            });
+
+            using var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5180/") };
+            var sessionStore = new LocalProtectedSessionStore(tempSessionDir);
+            var auth = new AuthService(http, sessionStore);
+            var api = new WayraApiClient(http, auth);
+            var main = new MainViewModel(auth, api, new FakeThemeController());
+
+            var loginVm = Assert.IsType<LoginViewModel>(main.CurrentRootViewModel);
+            Assert.True(loginVm.IsSignInMode);
+            Assert.False(loginVm.IsRegisterMode);
+
+            loginVm.SelectRegisterModeCommand.Execute(null);
+            Assert.True(loginVm.IsRegisterMode);
+            Assert.False(loginVm.IsSignInMode);
+
+            // Mismatched ConfirmPassword blocks submission before hitting the API.
+            loginVm.Email = "new.traveler@wayra.test";
+            loginVm.Password = "12345678";
+            loginVm.ConfirmPassword = "different-password";
+            await loginVm.SubmitCommand.ExecuteAsync(null);
+
+            Assert.True(loginVm.HasError);
+            Assert.Equal("Passwords do not match.", loginVm.ErrorMessage);
+            Assert.Equal(0, registerCalls);
+            Assert.IsType<LoginViewModel>(main.CurrentRootViewModel);
+
+            // Matching ConfirmPassword creates the account, persists session.json, and opens AppShellViewModel.
+            loginVm.ConfirmPassword = "12345678";
+            await loginVm.SubmitCommand.ExecuteAsync(null);
+
+            Assert.False(loginVm.HasError);
+            Assert.Equal(1, registerCalls);
+            Assert.True(auth.IsSignedIn);
+            Assert.Equal("new.traveler@wayra.test", auth.CurrentUserEmail);
+            Assert.IsType<AppShellViewModel>(main.CurrentRootViewModel);
+
+            var persisted = await sessionStore.LoadAsync();
+            Assert.NotNull(persisted);
+            Assert.Equal("new.traveler@wayra.test", persisted.User.Email);
+        }
+        finally
+        {
+            if (Directory.Exists(tempSessionDir))
+            {
+                try { Directory.Delete(tempSessionDir, recursive: true); } catch { /* Best-effort temp cleanup */ }
+            }
+        }
+    }
+
+    [Fact]
     public async Task AuthSessionExpiry_ClearsUserStateAndReturnsToLogin_AndWritesNeverAutoReplay()
     {
         var user = new UserProfileDto(Guid.NewGuid(), "alex@wayra.test");
@@ -600,6 +672,207 @@ public sealed class MobileClientAndViewModelTests
         Assert.Equal("$1,500.00 left", budgetVm.RemainingSummaryLabel);
         Assert.Equal(52.0, budgetVm.MealSweepAngle, 1);     // 300/2000*360 = 54° - 2° gap = 52°
         Assert.Equal(36.0, budgetVm.ActivitySweepAngle, 1); // 200/2000*360 = 36°
+    }
+
+    [Fact]
+    public async Task EventEditorViewModel_AutocompletesPlaces_ResolvesPlaceId_AndAllowsFreeTextFallback()
+    {
+        var user = new UserProfileDto(Guid.NewGuid(), "alex@wayra.test");
+        var tripId = Guid.NewGuid();
+        var trip = new TripDetailDto(tripId, "Kyoto Trip", "Kyoto", new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), 4, "");
+        UpsertTripEventRequest? lastSavedReq = null;
+
+        var handler = new StubHttpHandler(req =>
+        {
+            var path = req.RequestUri!.AbsolutePath;
+            if (path == "/api/v1/auth/login")
+            {
+                return JsonResponse(HttpStatusCode.OK, new AuthSessionResponse(
+                    "jwt-access", "refresh-1", DateTimeOffset.UtcNow.AddMinutes(30), user));
+            }
+
+            if (path == "/api/v1/maps/autocomplete")
+            {
+                return JsonResponse(HttpStatusCode.OK, new PlaceSearchResponse(
+                    "google",
+                    [
+                        new PlaceSuggestionDto(
+                            "Fushimi Inari Taisha, Kyoto, Japan",
+                            "Fushimi Inari Taisha",
+                            "Kyoto, Japan",
+                            null,
+                            null,
+                            "ChIJ_fushimi",
+                            "google")
+                    ]));
+            }
+
+            if (path == "/api/v1/maps/places/ChIJ_fushimi")
+            {
+                return JsonResponse(HttpStatusCode.OK, new PlaceSuggestionDto(
+                    "Fushimi Inari Taisha, Fushimi Ward, Kyoto, Japan",
+                    "Fushimi Inari Taisha",
+                    "Fushimi Ward, Kyoto, Japan",
+                    34.967140,
+                    135.772672,
+                    "ChIJ_fushimi",
+                    "google"));
+            }
+
+            if (path == $"/api/v1/trips/{tripId}/events" && req.Method == HttpMethod.Post)
+            {
+                lastSavedReq = JsonSerializer.Deserialize<UpsertTripEventRequest>(
+                    req.Content!.ReadAsStringAsync().GetAwaiter().GetResult(),
+                    JsonOptions);
+                return JsonResponse(HttpStatusCode.Created, new TripEventDto(
+                    Guid.NewGuid(), tripId, lastSavedReq!.EventDate, lastSavedReq.StartMinute, lastSavedReq.EndMinute,
+                    lastSavedReq.Title, lastSavedReq.Location, lastSavedReq.Notes, lastSavedReq.Category, lastSavedReq.Cost,
+                    lastSavedReq.LocationLatitude, lastSavedReq.LocationLongitude, lastSavedReq.LocationPlaceId));
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5180/") };
+        var auth = new AuthService(http, new InMemorySessionStore());
+        var api = new WayraApiClient(http, auth);
+        await auth.LoginAsync("alex@wayra.test", "Password123");
+
+        TripEventDto? savedEvent = null;
+        var editor = new EventEditorViewModel(
+            api,
+            trip,
+            new DateOnly(2026, 10, 2),
+            540,
+            null,
+            ev => savedEvent = ev,
+            searchDebounce: TimeSpan.Zero)
+        {
+            Title = "Morning Shrine Walk"
+        };
+
+        // Typing triggers autocomplete suggestions.
+        editor.Location = "Fushimi";
+        for (var i = 0; i < 20 && !editor.HasLocationSuggestions; i++)
+        {
+            await Task.Delay(15);
+        }
+
+        Assert.True(editor.HasLocationSuggestions);
+        var suggestion = Assert.Single(editor.LocationSuggestions);
+        Assert.Equal("Fushimi Inari Taisha", suggestion.PrimaryText);
+        Assert.Equal("Google Maps", editor.SuggestionsProviderLabel);
+
+        // Selecting suggestion resolves Google PlaceId to coordinates and clears suggestions.
+        await ((IAsyncRelayCommand)suggestion.SelectCommand).ExecuteAsync(null);
+        Assert.False(editor.HasLocationSuggestions);
+        Assert.True(editor.HasSelectedMapLocation);
+        Assert.Equal("Fushimi Inari Taisha, Fushimi Ward, Kyoto, Japan", editor.Location);
+        Assert.Equal(34.967140, editor.SelectedLatitude);
+        Assert.Equal(135.772672, editor.SelectedLongitude);
+        Assert.Equal("ChIJ_fushimi", editor.SelectedPlaceId);
+
+        // Saving sends coordinates & PlaceId.
+        await editor.SaveCommand.ExecuteAsync(null);
+        Assert.NotNull(lastSavedReq);
+        Assert.Equal(34.967140, lastSavedReq!.LocationLatitude);
+        Assert.Equal(135.772672, lastSavedReq.LocationLongitude);
+        Assert.Equal("ChIJ_fushimi", lastSavedReq.LocationPlaceId);
+
+        // Manually editing Location afterward clears pinned coordinates while still allowing custom free-text save.
+        editor.Location = "My Secret Cafe";
+        Assert.False(editor.HasSelectedMapLocation);
+        Assert.Null(editor.SelectedLatitude);
+        Assert.Null(editor.SelectedPlaceId);
+
+        await editor.SaveCommand.ExecuteAsync(null);
+        Assert.Equal("My Secret Cafe", lastSavedReq.Location);
+        Assert.Null(lastSavedReq.LocationLatitude);
+        Assert.Null(lastSavedReq.LocationPlaceId);
+    }
+
+    [Fact]
+    public async Task EventDetailViewModel_LoadsMapPreview_AutoGeocodesFreeText_AndLaunchesGoogleMapsUniversalLink()
+    {
+        var user = new UserProfileDto(Guid.NewGuid(), "alex@wayra.test");
+        var tripId = Guid.NewGuid();
+        var trip = new TripDetailDto(tripId, "Kyoto Trip", "Kyoto", new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 5), 4, "");
+        var freeTextEvent = new TripEventDto(
+            Guid.NewGuid(), tripId, new DateOnly(2026, 10, 2), 720, 810,
+            "Lunch", "Nishiki Market", "");
+
+        var pngBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        var handler = new StubHttpHandler(req =>
+        {
+            var path = req.RequestUri!.AbsolutePath;
+            if (path == "/api/v1/auth/login")
+            {
+                return JsonResponse(HttpStatusCode.OK, new AuthSessionResponse(
+                    "jwt-access", "refresh-1", DateTimeOffset.UtcNow.AddMinutes(30), user));
+            }
+
+            if (path == "/api/v1/maps/autocomplete")
+            {
+                return JsonResponse(HttpStatusCode.OK, new PlaceSearchResponse(
+                    "osm",
+                    [
+                        new PlaceSuggestionDto("Nishiki Market, Kyoto, Japan", "Nishiki Market", "Kyoto, Japan", 35.005012, 135.764912, null, "osm")
+                    ]));
+            }
+
+            if (path == "/api/v1/maps/static")
+            {
+                return new HttpResponseMessage(HttpStatusCode.NoContent);
+            }
+
+            if (path.StartsWith("/api/v1/maps/tiles/", StringComparison.Ordinal))
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new ByteArrayContent(pngBytes)
+                };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        });
+
+        using var http = new HttpClient(handler) { BaseAddress = new Uri("http://localhost:5180/") };
+        var auth = new AuthService(http, new InMemorySessionStore());
+        var api = new WayraApiClient(http, auth);
+        await auth.LoginAsync("alex@wayra.test", "Password123");
+
+        var mapLauncher = new FakeMapLauncher();
+        var shell = new AppShellViewModel(user.Id, auth, api, new FakeThemeController(), mapLauncher);
+        shell.PushEventDetails(trip, freeTextEvent, () => { }, () => { });
+
+        var details = Assert.IsType<EventDetailViewModel>(shell.CurrentContent);
+        await details.WaitForMapPreviewAsync();
+
+        Assert.True(details.HasResolvedCoordinates);
+        Assert.Equal(35.005012, details.ResolvedLatitude);
+        Assert.Equal(135.764912, details.ResolvedLongitude);
+        Assert.False(details.HasStaticMapImage);
+        Assert.True(details.HasTileMapPreview);
+        Assert.Equal("OpenStreetMap", details.MapBadgeLabel);
+        Assert.InRange(details.TileGridLeft, -512.0, -256.0);
+        Assert.InRange(details.TileGridTop, -512.0, -256.0);
+
+        await details.OpenInMapsCommand.ExecuteAsync(null);
+        Assert.NotNull(mapLauncher.LastLaunchedUri);
+        Assert.Equal(
+            "https://www.google.com/maps/search/?api=1&query=35.005012%2C135.764912",
+            mapLauncher.LastLaunchedUri!.AbsoluteUri);
+    }
+
+    private sealed class FakeMapLauncher : IMapLauncher
+    {
+        public Uri? LastLaunchedUri { get; private set; }
+
+        public Task<bool> LaunchUriAsync(Uri uri)
+        {
+            LastLaunchedUri = uri;
+            return Task.FromResult(true);
+        }
     }
 
     private sealed class FakeThemeController : IThemeController

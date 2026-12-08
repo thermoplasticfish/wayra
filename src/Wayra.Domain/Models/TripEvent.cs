@@ -12,6 +12,9 @@ public sealed record TripEvent
     public required int EndMinute { get; init; }
     public required string Title { get; init; }
     public string Location { get; init; } = string.Empty;
+    public double? LocationLatitude { get; init; }
+    public double? LocationLongitude { get; init; }
+    public string? LocationPlaceId { get; init; }
     public string Notes { get; init; } = string.Empty;
     public ExpenseCategory Category { get; init; } = ExpenseCategory.Activity;
     public decimal Cost { get; init; }

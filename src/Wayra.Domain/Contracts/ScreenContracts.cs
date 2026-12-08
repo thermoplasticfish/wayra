@@ -51,7 +51,10 @@ public sealed record TripEventDto(
     string Location,
     string Notes,
     ExpenseCategory Category = ExpenseCategory.Activity,
-    decimal Cost = 0m);
+    decimal Cost = 0m,
+    double? LocationLatitude = null,
+    double? LocationLongitude = null,
+    string? LocationPlaceId = null);
 
 public sealed record TripWorkspaceScreenDto(
     TripDetailDto Trip,

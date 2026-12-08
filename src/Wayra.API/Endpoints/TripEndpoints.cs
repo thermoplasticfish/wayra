@@ -174,7 +174,10 @@ public static class TripEndpoints
             request.Location,
             request.Notes,
             request.Category,
-            request.Cost);
+            request.Cost,
+            request.LocationLatitude,
+            request.LocationLongitude,
+            request.LocationPlaceId);
 
         if (!validation.IsValid)
         {
@@ -191,6 +194,9 @@ public static class TripEndpoints
             EndMinute = v.EndMinute,
             Title = v.Title,
             Location = v.Location,
+            LocationLatitude = v.LocationLatitude,
+            LocationLongitude = v.LocationLongitude,
+            LocationPlaceId = v.LocationPlaceId,
             Notes = v.Notes,
             Category = v.Category,
             Cost = v.Cost
@@ -230,7 +236,10 @@ public static class TripEndpoints
             request.Location,
             request.Notes,
             request.Category,
-            request.Cost);
+            request.Cost,
+            request.LocationLatitude,
+            request.LocationLongitude,
+            request.LocationPlaceId);
 
         if (!validation.IsValid)
         {
@@ -245,6 +254,9 @@ public static class TripEndpoints
             EndMinute = v.EndMinute,
             Title = v.Title,
             Location = v.Location,
+            LocationLatitude = v.LocationLatitude,
+            LocationLongitude = v.LocationLongitude,
+            LocationPlaceId = v.LocationPlaceId,
             Notes = v.Notes,
             Category = v.Category,
             Cost = v.Cost

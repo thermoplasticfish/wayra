@@ -29,6 +29,31 @@
         <!-- Auth Card -->
         <Border Classes="card" Padding="20">
           <StackPanel Spacing="14">
+            <Border Background="{DynamicResource WayraSandBrush}"
+                    BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="4">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                <Button Grid.Column="0"
+                        Classes="seg-tab"
+                        Classes.active="{Binding IsSignInMode}"
+                        MinHeight="44"
+                        Content="Sign in"
+                        Command="{Binding SelectSignInModeCommand}"
+                        IsEnabled="{Binding CanSubmit}"
+                        HorizontalAlignment="Stretch" />
+                <Button Grid.Column="1"
+                        Classes="seg-tab"
+                        Classes.active="{Binding IsRegisterMode}"
+                        MinHeight="44"
+                        Content="Create account"
+                        Command="{Binding SelectRegisterModeCommand}"
+                        IsEnabled="{Binding CanSubmit}"
+                        HorizontalAlignment="Stretch" />
+              </Grid>
+            </Border>
+
             <Border Classes="badge-sand" HorizontalAlignment="Left">
               <TextBlock Text="{Binding ModeBadgeText}"
                          FontSize="12"
@@ -50,6 +75,15 @@
                        Text="{Binding Password}"
                        PasswordChar="•"
                        PlaceholderText="At least 8 characters"
+                       IsEnabled="{Binding CanSubmit}" />
+            </StackPanel>
+
+            <StackPanel Spacing="6" IsVisible="{Binding IsRegisterMode}">
+              <TextBlock Text="Confirm password" Classes="label" />
+              <TextBox Classes="shad"
+                       Text="{Binding ConfirmPassword}"
+                       PasswordChar="•"
+                       PlaceholderText="Re-enter your password"
                        IsEnabled="{Binding CanSubmit}" />
             </StackPanel>
 

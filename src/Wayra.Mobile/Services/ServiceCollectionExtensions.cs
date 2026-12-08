@@ -24,7 +24,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddWayraMobile(
         this IServiceCollection services,
         WayraClientOptions? options = null,
-        ISessionStore? customSessionStore = null)
+        ISessionStore? customSessionStore = null,
+        IMapLauncher? customMapLauncher = null)
     {
         var resolvedOptions = options ?? new WayraClientOptions();
         services.AddSingleton(resolvedOptions);
@@ -39,6 +40,15 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddSingleton<IThemeController, AvaloniaThemeController>();
+
+        if (customMapLauncher is not null)
+        {
+            services.AddSingleton(customMapLauncher);
+        }
+        else
+        {
+            services.AddSingleton<IMapLauncher, AvaloniaMapLauncher>();
+        }
 
         services.AddHttpClient("WayraApi", client =>
         {

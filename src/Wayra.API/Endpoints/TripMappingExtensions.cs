@@ -59,7 +59,10 @@ internal static class TripMappingExtensions
         ev.Location,
         ev.Notes,
         ev.Category,
-        ev.Cost);
+        ev.Cost,
+        ev.LocationLatitude,
+        ev.LocationLongitude,
+        ev.LocationPlaceId);
 
     public static TripBudgetSummaryDto ToBudgetSummaryDto(this Trip trip, IReadOnlyList<TripEvent> events)
     {

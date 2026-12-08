@@ -23,4 +23,6 @@
   <StreamGeometry x:Key="IconSparkles">M12 3 L13.9 8.8 L19.7 10.7 L13.9 12.6 L12 18.4 L10.1 12.6 L4.3 10.7 L10.1 8.8 Z</StreamGeometry>
   <StreamGeometry x:Key="IconUtensils">M3 2 V9 A3 3 0 0 0 9 9 V2 M6 2 V22 M19 2 V22 M19 14 H15 V7 A4 5 0 0 1 19 2</StreamGeometry>
   <StreamGeometry x:Key="IconBed">M2 4 V20 M2 16 H22 M22 20 V13 A2 2 0 0 0 20 11 H2 M5 11 V8 A1 1 0 0 1 6 7 H10 A1 1 0 0 1 11 8 V11</StreamGeometry>
+  <StreamGeometry x:Key="IconExternalLink">M18 13 V19 A2 2 0 0 1 16 21 H5 A2 2 0 0 1 3 19 V8 A2 2 0 0 1 5 6 H11 M15 3 H21 V9 M10 14 L21 3</StreamGeometry>
+  <StreamGeometry x:Key="IconSearch">M11 19 A8 8 0 1 0 11 3 A8 8 0 1 0 11 19 Z M21 21 L16.65 16.65</StreamGeometry>
 </ResourceDictionary>

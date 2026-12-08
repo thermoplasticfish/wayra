@@ -85,6 +85,7 @@ public sealed partial class AppShellViewModel : ViewModelBase
     private readonly IAuthService _auth;
     private readonly IWayraApiClient _api;
     private readonly IThemeController _theme;
+    private readonly IMapLauncher _mapLauncher;
     private readonly Stack<ViewModelBase> _pushStack = new();
 
     private readonly TripsViewModel _tripsTab;
@@ -141,12 +142,14 @@ public sealed partial class AppShellViewModel : ViewModelBase
         Guid ownerUserId,
         IAuthService authService,
         IWayraApiClient apiClient,
-        IThemeController themeController)
+        IThemeController themeController,
+        IMapLauncher? mapLauncher = null)
     {
         OwnerUserId = ownerUserId;
         _auth = authService;
         _api = apiClient;
         _theme = themeController;
+        _mapLauncher = mapLauncher ?? new AvaloniaMapLauncher();
         userEmail = authService.CurrentUserEmail ?? string.Empty;
 
         _tripsTab = new TripsViewModel(this, _api);
@@ -172,6 +175,11 @@ public sealed partial class AppShellViewModel : ViewModelBase
 
             UserEmail = shell.User.Email;
             TripCount = shell.TripCount;
+            if (CurrentContent is AccountViewModel accountVm)
+            {
+                accountVm.Email = UserEmail;
+                accountVm.TripCount = TripCount;
+            }
             Notifications.Clear();
             foreach (var item in shell.Notifications)
             {
@@ -227,6 +235,7 @@ public sealed partial class AppShellViewModel : ViewModelBase
         _pushStack.Clear();
         AuxiliaryPage = AuxiliaryPageKind.Account;
         SyncNavigationState();
+        _ = RefreshShellSummaryAsync();
     }
 
     [RelayCommand]
@@ -345,7 +354,8 @@ public sealed partial class AppShellViewModel : ViewModelBase
                 onDeleted();
                 _ = _tripsTab.LoadAsync();
                 _ = RefreshShellSummaryAsync();
-            });
+            },
+            _mapLauncher);
 
         _pushStack.Push(vm);
         SyncNavigationState();

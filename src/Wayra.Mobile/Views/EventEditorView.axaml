@@ -166,12 +166,104 @@
           </StackPanel>
 
           <StackPanel Spacing="6">
-            <TextBlock Text="Location" Classes="label" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Grid.Column="0" Text="Location" Classes="label" VerticalAlignment="Center" />
+              <Border Grid.Column="1"
+                      Classes="badge-sand"
+                      IsVisible="{Binding IsSearchingLocations}">
+                <TextBlock Text="Searching..."
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraMutedInkBrush}" />
+              </Border>
+              <Border Grid.Column="1"
+                      Classes="badge-forest"
+                      IsVisible="{Binding HasSelectedMapLocation}">
+                <TextBlock Text="Pinned on map"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource WayraForestBrush}" />
+              </Border>
+            </Grid>
+
             <TextBox Classes="shad"
                      Text="{Binding Location}"
                      MaxLength="200"
-                     PlaceholderText="Address, station, or neighborhood"
-                     IsEnabled="{Binding !IsBusy}" />
+                     PlaceholderText="Search places, addresses, or type custom..."
+                     IsEnabled="{Binding !IsBusy}">
+              <TextBox.InnerLeftContent>
+                <Path Classes="icon icon-sm icon-coral"
+                      Data="{StaticResource IconMapPin}"
+                      Margin="12,0,2,0"
+                      VerticalAlignment="Center" />
+              </TextBox.InnerLeftContent>
+              <TextBox.InnerRightContent>
+                <Button Classes="ghost"
+                        MinHeight="34"
+                        Padding="8,4"
+                        Margin="0,0,4,0"
+                        Focusable="False"
+                        IsVisible="{Binding HasLocationText}"
+                        Command="{Binding ClearLocationCommand}"
+                        ToolTip.Tip="Clear location">
+                  <Path Classes="icon icon-sm icon-muted"
+                        MaxWidth="14"
+                        MaxHeight="14"
+                        Data="{StaticResource IconClose}" />
+                </Button>
+              </TextBox.InnerRightContent>
+            </TextBox>
+
+            <Border IsVisible="{Binding HasLocationSuggestions}"
+                    Background="{DynamicResource WayraSurfaceBrush}"
+                    BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="4">
+              <StackPanel Spacing="2">
+                <ItemsControl ItemsSource="{Binding LocationSuggestions}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LocationSuggestionItemViewModel">
+                      <Button Classes="suggestion-item"
+                              Focusable="False"
+                              Command="{Binding SelectCommand}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                          <Border Grid.Column="0"
+                                  Width="30" Height="30" CornerRadius="8"
+                                  Background="{DynamicResource WayraCoralSoftBrush}"
+                                  VerticalAlignment="Center">
+                            <Path Classes="icon icon-sm icon-coral"
+                                  MaxWidth="14" MaxHeight="14"
+                                  Data="{StaticResource IconMapPin}" />
+                          </Border>
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding PrimaryText}"
+                                       FontSize="13"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource WayraInkBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding SecondaryText}"
+                                       FontSize="11"
+                                       Foreground="{DynamicResource WayraMutedInkBrush}"
+                                       TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding HasSecondaryText}" />
+                          </StackPanel>
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border BorderBrush="{DynamicResource WayraSandBorderBrush}"
+                        BorderThickness="0,1,0,0"
+                        Padding="8,4,8,2">
+                  <TextBlock Text="{Binding SuggestionsProviderLabel, StringFormat='Suggestions via {0}'}"
+                             FontSize="10"
+                             Foreground="{DynamicResource WayraMutedInkBrush}"
+                             HorizontalAlignment="Right" />
+                </Border>
+              </StackPanel>
+            </Border>
           </StackPanel>
 
           <StackPanel Spacing="6">

@@ -36,7 +36,7 @@ public sealed class JwtTokenService
         }
         else if (environment.IsDevelopment())
         {
-            keyBytes = RandomNumberGenerator.GetBytes(32);
+            keyBytes = LoadOrCreateDevelopmentKey(WayraStorageOptions.ResolveDataDirectory(configuration, environment));
         }
         else
         {
@@ -98,5 +98,30 @@ public sealed class JwtTokenService
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawRefreshToken));
         return Convert.ToHexString(bytes);
+    }
+
+    private static byte[] LoadOrCreateDevelopmentKey(string dataDirectory)
+    {
+        Directory.CreateDirectory(dataDirectory);
+        var keyFilePath = Path.Combine(dataDirectory, "dev-jwt.key");
+        if (File.Exists(keyFilePath))
+        {
+            try
+            {
+                var existing = Convert.FromBase64String(File.ReadAllText(keyFilePath).Trim());
+                if (existing.Length >= 32)
+                {
+                    return existing;
+                }
+            }
+            catch (FormatException)
+            {
+                // Regenerate invalid local dev key file below.
+            }
+        }
+
+        var generated = RandomNumberGenerator.GetBytes(32);
+        File.WriteAllText(keyFilePath, Convert.ToBase64String(generated));
+        return generated;
     }
 }

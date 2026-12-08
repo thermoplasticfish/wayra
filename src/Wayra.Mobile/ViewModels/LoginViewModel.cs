@@ -16,6 +16,10 @@ public sealed partial class LoginViewModel : ViewModelBase
     private string password = string.Empty;
 
     [ObservableProperty]
+    private string confirmPassword = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsSignInMode))]
     [NotifyPropertyChangedFor(nameof(SubmitButtonText))]
     [NotifyPropertyChangedFor(nameof(ToggleModeText))]
     [NotifyPropertyChangedFor(nameof(ModeBadgeText))]
@@ -38,6 +42,7 @@ public sealed partial class LoginViewModel : ViewModelBase
 
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
     public bool CanSubmit => !IsBusy;
+    public bool IsSignInMode => !IsRegisterMode;
     public string ModeBadgeText => IsRegisterMode ? "Create account" : "Welcome back";
     public string SubtitleText => IsRegisterMode
         ? "Start organizing your trips and day-by-day plans."
@@ -50,10 +55,29 @@ public sealed partial class LoginViewModel : ViewModelBase
         : "New to Wayra? Create an account";
 
     [RelayCommand]
+    private void SelectSignInMode()
+    {
+        if (IsBusy || !IsRegisterMode) return;
+        IsRegisterMode = false;
+        ConfirmPassword = string.Empty;
+        ErrorMessage = null;
+    }
+
+    [RelayCommand]
+    private void SelectRegisterMode()
+    {
+        if (IsBusy || IsRegisterMode) return;
+        IsRegisterMode = true;
+        ConfirmPassword = string.Empty;
+        ErrorMessage = null;
+    }
+
+    [RelayCommand]
     private void ToggleMode()
     {
         if (IsBusy) return;
         IsRegisterMode = !IsRegisterMode;
+        ConfirmPassword = string.Empty;
         ErrorMessage = null;
     }
 
@@ -66,6 +90,12 @@ public sealed partial class LoginViewModel : ViewModelBase
         if (!validation.IsValid)
         {
             ErrorMessage = validation.ErrorMessage;
+            return;
+        }
+
+        if (IsRegisterMode && !string.Equals(Password, ConfirmPassword, StringComparison.Ordinal))
+        {
+            ErrorMessage = "Passwords do not match.";
             return;
         }
 

@@ -1,3 +1,4 @@
+using Wayra.Domain.Maps;
 using Wayra.Domain.Models;
 using Wayra.Domain.Validation;
 using Xunit;
@@ -158,5 +159,107 @@ public sealed class TripAndValidationTests
             tripStart, tripEnd, tripStart, 540, 660, "Museum", "", "", ExpenseCategory.Activity, -5m);
         Assert.False(negativeCostEvent.IsValid);
         Assert.Equal("negative_amount", negativeCostEvent.ErrorCode);
+    }
+
+    [Fact]
+    public void ValidateTripEvent_EnforcesLocationCoordinateAndPlaceIdRules()
+    {
+        var tripStart = new DateOnly(2026, 7, 2);
+        var tripEnd = new DateOnly(2026, 7, 10);
+
+        // Valid coordinates + Place ID succeed.
+        var valid = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Temple Walk", "Fushimi Inari, Kyoto", "",
+            ExpenseCategory.Activity, 0m, 34.967140, 135.772672, "ChIJ_test_place_id");
+        Assert.True(valid.IsValid);
+        Assert.Equal(34.967140, valid.Value!.LocationLatitude);
+        Assert.Equal(135.772672, valid.Value.LocationLongitude);
+        Assert.Equal("ChIJ_test_place_id", valid.Value.LocationPlaceId);
+
+        // Empty location clears coordinates and placeId.
+        var emptyLocation = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Walk", "   ", "",
+            ExpenseCategory.Activity, 0m, 34.967140, 135.772672, "ChIJ_test_place_id");
+        Assert.True(emptyLocation.IsValid);
+        Assert.Null(emptyLocation.Value!.LocationLatitude);
+        Assert.Null(emptyLocation.Value.LocationLongitude);
+        Assert.Null(emptyLocation.Value.LocationPlaceId);
+
+        // Partial coordinates fail.
+        var latOnly = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Walk", "Kyoto", "",
+            ExpenseCategory.Activity, 0m, 35.0, null, null);
+        Assert.False(latOnly.IsValid);
+        Assert.Equal("invalid_coordinates", latOnly.ErrorCode);
+
+        // Out-of-range coordinates or NaN fail.
+        var outOfRange = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Walk", "Kyoto", "",
+            ExpenseCategory.Activity, 0m, 95.0, 135.0, null);
+        Assert.False(outOfRange.IsValid);
+        Assert.Equal("invalid_coordinates", outOfRange.ErrorCode);
+
+        var nanCoord = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Walk", "Kyoto", "",
+            ExpenseCategory.Activity, 0m, double.NaN, 135.0, null);
+        Assert.False(nanCoord.IsValid);
+        Assert.Equal("invalid_coordinates", nanCoord.ErrorCode);
+
+        // Oversized placeId fails.
+        var longPlaceId = WayraValidation.ValidateTripEvent(
+            tripStart, tripEnd, tripStart, 540, 600, "Walk", "Kyoto", "",
+            ExpenseCategory.Activity, 0m, 35.0, 135.0, new string('a', WayraValidation.MaxPlaceIdLength + 1));
+        Assert.False(longPlaceId.IsValid);
+        Assert.Equal("place_id_too_long", longPlaceId.ErrorCode);
+    }
+
+    [Fact]
+    public void GoogleMapsUrlBuilder_BuildsUniversalLinksForPlaceIdCoordinatesAndFreeText()
+    {
+        Assert.Null(GoogleMapsUrlBuilder.BuildSearchUri("   ", null, null, null));
+
+        var withPlaceId = GoogleMapsUrlBuilder.BuildSearchUri("Fushimi Inari Taisha", 34.96714, 135.77267, "ChIJplace123", "Kyoto");
+        Assert.NotNull(withPlaceId);
+        Assert.Equal(
+            "https://www.google.com/maps/search/?api=1&query=Fushimi%20Inari%20Taisha&query_place_id=ChIJplace123",
+            withPlaceId!.AbsoluteUri);
+
+        var withCoords = GoogleMapsUrlBuilder.BuildSearchUri("Fushimi Inari", 34.96714, 135.77267, null, "Kyoto");
+        Assert.NotNull(withCoords);
+        Assert.Equal(
+            "https://www.google.com/maps/search/?api=1&query=34.967140%2C135.772670",
+            withCoords!.AbsoluteUri);
+
+        var freeTextWithHint = GoogleMapsUrlBuilder.BuildSearchUri("Nishiki Market", null, null, null, "Kyoto");
+        Assert.NotNull(freeTextWithHint);
+        Assert.Equal(
+            "https://www.google.com/maps/search/?api=1&query=Nishiki%20Market%2C%20Kyoto",
+            freeTextWithHint!.AbsoluteUri);
+
+        // Does not duplicate destination hint if already present in location.
+        var freeTextAlreadyHasHint = GoogleMapsUrlBuilder.BuildSearchUri("Gion, Kyoto", null, null, null, "Kyoto");
+        Assert.Equal(
+            "https://www.google.com/maps/search/?api=1&query=Gion%2C%20Kyoto",
+            freeTextAlreadyHasHint!.AbsoluteUri);
+    }
+
+    [Fact]
+    public void WebMercatorProjection_ComputesCentered3x3GridWithValidTileCoordinates()
+    {
+        var grid = WebMercatorProjection.ComputeCentered3x3Grid(35.0116, 135.7681, 15);
+        Assert.Equal(15, grid.Zoom);
+        Assert.Equal(9, grid.Tiles.Count);
+        Assert.InRange(grid.GridCanvasLeft, -512.0, -256.0);
+        Assert.InRange(grid.GridCanvasTop, -512.0, -256.0);
+
+        var maxIndex = (1 << 15) - 1;
+        foreach (var tile in grid.Tiles)
+        {
+            Assert.InRange(tile.TileX, 0, maxIndex);
+            Assert.InRange(tile.TileY, 0, maxIndex);
+        }
+
+        Assert.Equal(grid.CenterTileX, grid.Tiles[4].TileX);
+        Assert.Equal(grid.CenterTileY, grid.Tiles[4].TileY);
     }
 }

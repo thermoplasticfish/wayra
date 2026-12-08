@@ -8,6 +8,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     private readonly IAuthService _auth;
     private readonly IWayraApiClient _api;
     private readonly IThemeController _theme;
+    private readonly IMapLauncher _mapLauncher;
     private Guid? _activeUserId;
 
     [ObservableProperty]
@@ -16,11 +17,16 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private bool isDarkMode;
 
-    public MainViewModel(IAuthService authService, IWayraApiClient apiClient, IThemeController themeController)
+    public MainViewModel(
+        IAuthService authService,
+        IWayraApiClient apiClient,
+        IThemeController themeController,
+        IMapLauncher? mapLauncher = null)
     {
         _auth = authService;
         _api = apiClient;
         _theme = themeController;
+        _mapLauncher = mapLauncher ?? new AvaloniaMapLauncher();
         isDarkMode = _theme.IsDarkMode;
         _auth.SessionChanged += OnSessionChanged;
         UpdateRootForCurrentSession();
@@ -61,7 +67,7 @@ public sealed partial class MainViewModel : ViewModelBase, IDisposable
         }
 
         _activeUserId = userId;
-        var shell = new AppShellViewModel(userId.Value, _auth, _api, _theme);
+        var shell = new AppShellViewModel(userId.Value, _auth, _api, _theme, _mapLauncher);
         CurrentRootViewModel = shell;
         _ = shell.InitializeAsync();
     }

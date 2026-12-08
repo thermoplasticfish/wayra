@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,6 +8,13 @@ using Wayra.Domain.Validation;
 using Wayra.Mobile.Services;
 
 namespace Wayra.Mobile.ViewModels;
+
+public sealed record LocationSuggestionItemViewModel(
+    PlaceSuggestionDto Model,
+    string PrimaryText,
+    string SecondaryText,
+    bool HasSecondaryText,
+    IRelayCommand SelectCommand);
 
 public sealed partial class EventEditorViewModel : ViewModelBase
 {
@@ -18,6 +26,11 @@ public sealed partial class EventEditorViewModel : ViewModelBase
     private readonly Action? _closeCalendar;
     private readonly Action<TimePickerModalViewModel>? _openTimePicker;
     private readonly Action? _closeTimePicker;
+    private readonly TimeSpan _searchDebounce;
+
+    private CancellationTokenSource? _searchCts;
+    private Task? _pendingResolveTask;
+    private bool _suppressLocationSearch;
 
     [ObservableProperty]
     private string title = string.Empty;
@@ -45,7 +58,29 @@ public sealed partial class EventEditorViewModel : ViewModelBase
     private string costText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLocationText))]
     private string location = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedMapLocation))]
+    private double? selectedLatitude;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedMapLocation))]
+    private double? selectedLongitude;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedMapLocation))]
+    private string? selectedPlaceId;
+
+    [ObservableProperty]
+    private bool isSearchingLocations;
+
+    [ObservableProperty]
+    private bool isResolvingLocation;
+
+    [ObservableProperty]
+    private string suggestionsProviderLabel = "OpenStreetMap";
 
     [ObservableProperty]
     private string notes = string.Empty;
@@ -68,7 +103,8 @@ public sealed partial class EventEditorViewModel : ViewModelBase
         Action<CalendarSheetViewModel>? openCalendar = null,
         Action? closeCalendar = null,
         Action<TimePickerModalViewModel>? openTimePicker = null,
-        Action? closeTimePicker = null)
+        Action? closeTimePicker = null,
+        TimeSpan? searchDebounce = null)
     {
         _api = apiClient;
         _trip = trip;
@@ -77,12 +113,16 @@ public sealed partial class EventEditorViewModel : ViewModelBase
         _closeCalendar = closeCalendar;
         _openTimePicker = openTimePicker;
         _closeTimePicker = closeTimePicker;
+        _searchDebounce = searchDebounce ?? TimeSpan.FromMilliseconds(280);
 
         if (existingEvent is not null)
         {
             _eventId = existingEvent.Id;
             title = existingEvent.Title;
             location = existingEvent.Location;
+            selectedLatitude = existingEvent.LocationLatitude;
+            selectedLongitude = existingEvent.LocationLongitude;
+            selectedPlaceId = existingEvent.LocationPlaceId;
             notes = existingEvent.Notes;
             eventDate = new DateTimeOffset(existingEvent.EventDate.ToDateTime(TimeOnly.MinValue));
             startMinutes = Math.Clamp(existingEvent.StartMinute, 0, 1439);
@@ -106,12 +146,19 @@ public sealed partial class EventEditorViewModel : ViewModelBase
         }
     }
 
+    public ObservableCollection<LocationSuggestionItemViewModel> LocationSuggestions { get; } = [];
+
     public bool IsEditing => _eventId is not null;
     public string ScreenTitle => IsEditing ? "Edit event" : "Add event";
     public string SaveButtonText => IsBusy ? "Saving..." : "Save event";
     public bool HasError => !string.IsNullOrWhiteSpace(ErrorMessage);
     public bool IsActivitySelected => SelectedCategory == ExpenseCategory.Activity;
     public bool IsMealSelected => SelectedCategory == ExpenseCategory.Meal;
+    public bool HasLocationText => !string.IsNullOrWhiteSpace(Location);
+    public bool HasLocationSuggestions => LocationSuggestions.Count > 0;
+    public bool HasSelectedMapLocation =>
+        (SelectedLatitude.HasValue && SelectedLongitude.HasValue) ||
+        !string.IsNullOrWhiteSpace(SelectedPlaceId);
     public string TripDateRangeHint => $"Trip dates: {_trip.StartDate.ToString("MMM d", CultureInfo.InvariantCulture)} – {_trip.EndDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)}";
 
     public string EventDateButtonText => EventDate is null
@@ -121,6 +168,72 @@ public sealed partial class EventEditorViewModel : ViewModelBase
     public string StartTimeLabel => TimeFormatHelper.FormatMinuteAmPm(StartMinutes);
     public string EndTimeLabel => TimeFormatHelper.FormatMinuteAmPm(EndMinutes);
     public string DurationLabel => TimeFormatHelper.FormatDuration(StartMinutes, EndMinutes);
+
+    partial void OnLocationChanged(string value)
+    {
+        if (_suppressLocationSearch)
+        {
+            return;
+        }
+
+        // Manual typing supersedes previously pinned coordinates until a suggestion is selected.
+        SelectedLatitude = null;
+        SelectedLongitude = null;
+        SelectedPlaceId = null;
+
+        CancelPendingSearch();
+
+        var trimmed = (value ?? string.Empty).Trim();
+        if (trimmed.Length < 2)
+        {
+            ClearSuggestions();
+            IsSearchingLocations = false;
+            return;
+        }
+
+        var cts = new CancellationTokenSource();
+        _searchCts = cts;
+        _ = SearchLocationsCoreAsync(trimmed, cts.Token);
+    }
+
+    [RelayCommand]
+    private void ClearLocation()
+    {
+        if (IsBusy) return;
+        CancelPendingSearch();
+        _suppressLocationSearch = true;
+        Location = string.Empty;
+        _suppressLocationSearch = false;
+        SelectedLatitude = null;
+        SelectedLongitude = null;
+        SelectedPlaceId = null;
+        IsSearchingLocations = false;
+        IsResolvingLocation = false;
+        ClearSuggestions();
+    }
+
+    public async Task SelectSuggestionAsync(PlaceSuggestionDto suggestion)
+    {
+        CancelPendingSearch();
+        ClearSuggestions();
+        IsSearchingLocations = false;
+
+        _suppressLocationSearch = true;
+        Location = suggestion.DisplayText;
+        _suppressLocationSearch = false;
+
+        SelectedLatitude = suggestion.Latitude;
+        SelectedLongitude = suggestion.Longitude;
+        SelectedPlaceId = suggestion.PlaceId;
+
+        if ((!SelectedLatitude.HasValue || !SelectedLongitude.HasValue) &&
+            !string.IsNullOrWhiteSpace(suggestion.PlaceId))
+        {
+            var resolveTask = ResolvePlaceDetailsCoreAsync(suggestion.PlaceId);
+            _pendingResolveTask = resolveTask;
+            await resolveTask;
+        }
+    }
 
     [RelayCommand]
     private void SelectCategory(string? categoryName)
@@ -203,6 +316,12 @@ public sealed partial class EventEditorViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         if (IsBusy) return;
+
+        if (_pendingResolveTask is not null)
+        {
+            await _pendingResolveTask;
+        }
+
         if (EventDate is null)
         {
             ErrorMessage = "Choose an event date.";
@@ -233,7 +352,10 @@ public sealed partial class EventEditorViewModel : ViewModelBase
             Location,
             Notes,
             SelectedCategory,
-            costValidation.Value);
+            costValidation.Value,
+            SelectedLatitude,
+            SelectedLongitude,
+            SelectedPlaceId);
 
         if (!validation.IsValid)
         {
@@ -243,6 +365,8 @@ public sealed partial class EventEditorViewModel : ViewModelBase
 
         IsBusy = true;
         ErrorMessage = null;
+        CancelPendingSearch();
+        ClearSuggestions();
         try
         {
             var v = validation.Value!;
@@ -254,7 +378,10 @@ public sealed partial class EventEditorViewModel : ViewModelBase
                 v.Location,
                 v.Notes,
                 v.Category,
-                v.Cost);
+                v.Cost,
+                v.LocationLatitude,
+                v.LocationLongitude,
+                v.LocationPlaceId);
             var saved = _eventId is null
                 ? await _api.CreateTripEventAsync(_trip.Id, req)
                 : await _api.UpdateTripEventAsync(_trip.Id, _eventId.Value, req);
@@ -268,6 +395,110 @@ public sealed partial class EventEditorViewModel : ViewModelBase
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    private async Task SearchLocationsCoreAsync(string query, CancellationToken cancellationToken)
+    {
+        IsSearchingLocations = true;
+        try
+        {
+            if (_searchDebounce > TimeSpan.Zero)
+            {
+                await Task.Delay(_searchDebounce, cancellationToken);
+            }
+
+            var response = await _api.SearchPlacesAsync(query, _trip.Destination, cancellationToken);
+            if (cancellationToken.IsCancellationRequested ||
+                !string.Equals((Location ?? string.Empty).Trim(), query, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            SuggestionsProviderLabel = string.Equals(response.Provider, "google", StringComparison.OrdinalIgnoreCase)
+                ? "Google Maps"
+                : "OpenStreetMap";
+
+            LocationSuggestions.Clear();
+            foreach (var suggestion in response.Suggestions)
+            {
+                var captured = suggestion;
+                LocationSuggestions.Add(new LocationSuggestionItemViewModel(
+                    captured,
+                    captured.PrimaryText,
+                    captured.SecondaryText,
+                    !string.IsNullOrWhiteSpace(captured.SecondaryText),
+                    new AsyncRelayCommand(() => SelectSuggestionAsync(captured))));
+            }
+            OnPropertyChanged(nameof(HasLocationSuggestions));
+        }
+        catch (OperationCanceledException)
+        {
+            // Superseded by newer typing or navigation.
+        }
+        catch (WayraApiException)
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                ClearSuggestions();
+            }
+        }
+        finally
+        {
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                IsSearchingLocations = false;
+            }
+        }
+    }
+
+    private async Task ResolvePlaceDetailsCoreAsync(string placeId)
+    {
+        IsResolvingLocation = true;
+        try
+        {
+            var resolved = await _api.ResolvePlaceAsync(placeId);
+            if (resolved is null || !string.Equals(SelectedPlaceId, placeId, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            SelectedLatitude = resolved.Latitude;
+            SelectedLongitude = resolved.Longitude;
+            if (!string.IsNullOrWhiteSpace(resolved.DisplayText))
+            {
+                _suppressLocationSearch = true;
+                Location = resolved.DisplayText;
+                _suppressLocationSearch = false;
+            }
+        }
+        catch (WayraApiException)
+        {
+            // Place ID still enables Google Maps universal linking even if coordinate resolution fails.
+        }
+        finally
+        {
+            IsResolvingLocation = false;
+            _pendingResolveTask = null;
+        }
+    }
+
+    private void CancelPendingSearch()
+    {
+        if (_searchCts is not null)
+        {
+            _searchCts.Cancel();
+            _searchCts.Dispose();
+            _searchCts = null;
+        }
+    }
+
+    private void ClearSuggestions()
+    {
+        if (LocationSuggestions.Count > 0)
+        {
+            LocationSuggestions.Clear();
+            OnPropertyChanged(nameof(HasLocationSuggestions));
         }
     }
 }

@@ -1,24 +1,44 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Wayra.API.Endpoints;
+using Wayra.API.Maps;
 using Wayra.API.Repositories;
 using Wayra.API.Security;
 using Wayra.Domain.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var store = new InMemoryWayraStore();
-builder.Services.AddSingleton<IUserRepository>(store);
-builder.Services.AddSingleton<IRefreshSessionRepository>(store);
-builder.Services.AddSingleton<ITripRepository>(store);
+builder.Services.AddSingleton<FileWayraStore>(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var env = sp.GetRequiredService<IHostEnvironment>();
+    var dataDirectory = WayraStorageOptions.ResolveDataDirectory(config, env);
+    var seedDefaultAccount = config.GetValue(
+        $"{WayraStorageOptions.SectionName}:{nameof(WayraStorageOptions.SeedDefaultAccount)}",
+        defaultValue: true);
+    return new FileWayraStore(dataDirectory, seedDefaultAccount);
+});
+builder.Services.AddSingleton<IUserRepository>(sp => sp.GetRequiredService<FileWayraStore>());
+builder.Services.AddSingleton<IRefreshSessionRepository>(sp => sp.GetRequiredService<FileWayraStore>());
+builder.Services.AddSingleton<ITripRepository>(sp => sp.GetRequiredService<FileWayraStore>());
 
-var jwtTokenService = new JwtTokenService(builder.Configuration, builder.Environment);
-builder.Services.AddSingleton(jwtTokenService);
+builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddSingleton<LoginRateLimiter>();
+builder.Services.Configure<WayraMapsOptions>(builder.Configuration.GetSection(WayraMapsOptions.SectionName));
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient(HybridMapService.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
+builder.Services.AddSingleton<IMapService, HybridMapService>();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
+    .AddJwtBearer();
+
+builder.Services
+    .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<JwtTokenService>((options, jwtTokenService) =>
     {
         options.TokenValidationParameters = jwtTokenService.CreateValidationParameters();
     });
@@ -27,6 +47,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+_ = app.Services.GetRequiredService<FileWayraStore>();
 
 app.UseExceptionHandler(errorApp =>
 {
@@ -68,6 +89,7 @@ v1.MapGet("/health", () => Results.Ok(new { ok = true, service = "Wayra.API" }))
 v1.MapGroup("/auth").MapAuthEndpoints();
 v1.MapGroup("/screens").MapScreenEndpoints();
 v1.MapGroup("/trips").MapTripEndpoints();
+v1.MapGroup("/maps").MapMapEndpoints();
 
 app.Run();
 
